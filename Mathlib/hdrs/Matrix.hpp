@@ -14,11 +14,6 @@ class Matrix
 {
 private:
     fixed_array<T, Rows * Columns> _array{};
-    std::size_t _rows{Rows};
-    std::size_t _columns{Columns};
-    bool _isSquare{Rows == Columns && Rows > 0};
-    bool _isSingular{true};
-    bool _isIdentity{false};
 
 public:
     Matrix() = default;
@@ -38,21 +33,19 @@ public:
     int GetSize();
     int GetNumRows();
     int GetNumCol();
-    template <std::size_t OtherColumns>
-    Matrix<T, Columns, OtherColumns> operator*(const Matrix<T, Columns, OtherColumns> &other) const;
-
+    
     T CalculateDet();
     T GetElement(int i, int j);
     T GetIndexEl(int index);
 
-    T operator[](int index);
+    T& operator[](int index);
     
     Matrix& operator=(const Matrix &other);
     Matrix& operator+=(const Matrix &other);
     Matrix operator*(const T &value);
-    Vec<T, N> operator*(const Vec &other);
+    Vec<T, Rows> operator*(const Vec<T, Columns> &other);
     template <std::size_t OtherColumns>
-    Matrix<T, Columns, OtherColumns> operator*(const Matrix<T, Columns, OtherColumns> &other) const;
+    Matrix<T, Rows, OtherColumns> operator*(const Matrix<T, Columns, OtherColumns> &other) const;
     Matrix operator+(const Matrix &other);
 
 

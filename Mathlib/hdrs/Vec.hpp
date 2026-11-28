@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 #include "build/_deps/lab3_2ndsem-src/headers/fixed_array.hpp"
 
 template <typename T, std::size_t Rows, std::size_t Columns>
@@ -15,14 +17,22 @@ private:
 public:
     Vec() = default;
     Vec(const Vec &other);
+    Vec(const std::initializer_list<T> &list);
 
     Vec& operator=(const Vec &other);
     Vec& operator+=(const Vec &other);
     Vec operator+(const Vec &other);
+    T operator*=(const Vec &other); // dot product
     Vec& operator*=(const T &num);
-    Vec operator*(const Vec &other);
-    Vec operator*=(const Matrix &other);
+    Vec operator*(const T &num);
+    T operator*(const Vec &other);
     T& operator[](int i);
+    const T& operator[](int i) const;
+    Vec operator^(const Vec &other); // cross product
+
+    Vec<T, N> dot(const Vec<T, N> &other) const;
+    Vec<T, N> cross(const Vec<T, N> &other) const;
+    void normalize();
 
 };
 

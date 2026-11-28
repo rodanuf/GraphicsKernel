@@ -2,7 +2,7 @@
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 Matrix<T, Rows, Columns>::Matrix(const array_sequence<T> &array) : 
-_array(array), _rows(Rows), _columns(Columns), _isSquare(Rows == Columns && Rows > 0), _isSingular(false), _isIdentity(false) 
+_array(array)
 {
     if (array.get_length() != Rows*Columns)
     {
@@ -12,8 +12,7 @@ _array(array), _rows(Rows), _columns(Columns), _isSquare(Rows == Columns && Rows
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 Matrix<T, Rows, Columns>::Matrix(const Matrix<T, Rows, Columns> &other) :
-_array(other._array), _rows(other._rows), _columns(other._columns),
-_isSquare(other._isSquare), _isSingular(other._isSingular), _isIdentity(other._isIdentity)
+_array(other._array)
 {
     for (int i = 0; i < other.GetSize(); i++)
     {
@@ -24,18 +23,18 @@ _isSquare(other._isSquare), _isSingular(other._isSingular), _isIdentity(other._i
 template <typename T, std::size_t Rows, std::size_t Columns>
 void Matrix<T, Rows, Columns>::AddElement(int index, const T &num)
 {
-    _array[i] += num;
+    _array[index] += num;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 void Matrix<T, Rows, Columns>::SwapRows(int rowOne, int rowTwo)
 {
     T elem;
-    for (int k = 0; k < _columns; k++)
+    for (int k = 0; k < Columns; k++)
     {
-        elem = _array[k + rowTwo];
-        _array[k + rowTwo] = _array[k + rowOne];
-        _array[k + rowOne] = elem;
+        elem = _array[k* Rows + rowTwo];
+        _array[k* Rows + rowTwo] = _array[k* Rows + rowOne];
+        _array[k* Rows + rowOne] = elem;
     }
 }
 
@@ -43,11 +42,11 @@ template <typename T, std::size_t Rows, std::size_t Columns>
 void Matrix<T, Rows, Columns>::SwapColumns(int colOne, int colTwo)
 {
     T elem;
-    for (int k = 0; k < _rows; k++)
+    for (int k = 0; k < Rows; k++)
     {
-        elem = _array[k + colTwo];
-        _array[k + colTwo] = _array[k + colOne];
-        _array[k + colOne] = elem;
+        elem = _array[k + colTwo * Rows];
+        _array[k + colTwo * Rows] = _array[k + colOne * Rows];
+        _array[k + colOne * Rows] = elem;
     }
 }
 
@@ -56,24 +55,29 @@ void Matrix<T, Rows, Columns>::SetElement(int i, int j, const T &num)
 {
     i -= 1;
     j -= 1;
-    _array[i + j*_rows] = num;
+    _array[i + j*Rows] = num;
+
+    if (i == j && num != 1)
+    {
+        _isIdentity = false;
+    }
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 void Matrix<T, Rows, Columns>::Transpose()
 {
-    if (_isSquare)
+    if (Rows == Columns)
     {
         T a;
-        size_t lshift = _rows - 1;
-        size_t rshift = _rows + 1;
+        size_t lshift = Rows - 1;
+        size_t rshift = Rows + 1;
         for(int i = 0; i <= _array.get_length() - 2; i++)
         {
             if (i % rshift == 0)
             {
                 continue;
             }
-            if (i < (i / _rows)*rshift)
+            if (i < (i / Rows)*rshift)
             {
                 continue;
             }
@@ -87,7 +91,7 @@ void Matrix<T, Rows, Columns>::Transpose()
 template <typename T, std::size_t Rows, std::size_t Columns>
 bool Matrix<T, Rows, Columns>::IsSquare()
 {
-    return _isSquare;
+    return Rows == Columns && Rows > 0;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
@@ -111,25 +115,28 @@ int Matrix<T, Rows, Columns>::GetSize()
 template <typename T, std::size_t Rows, std::size_t Columns>
 int Matrix<T, Rows, Columns>::GetNumRows()
 {
-    return _rows;
+    return Rows;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 int Matrix<T, Rows, Columns>::GetNumCol()
 {
-    return _columns;
+    return Columns;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 T Matrix<T, Rows, Columns>::CalculateDet()
 {
-    Matrix<T, _rows, _columns> A = (*this);
-    
-    LUDecompose(A, P);
+    Matrix<T, Rows, Columns> A = (*this);
+    int s = 0;
+    array_sequence<int> P;
+    T det;
+
+    s = LUDecompose(A, P);
     det = 1;
-    for (int k = 0; k < _columns; k++)
+    for (int k = 0; k < Columns; k++)
     {
-        det = det * A[k*_columns + k];
+        det = det * A[k*Columns + k];
     }
     if (s % 2 != 0)
     {
@@ -143,7 +150,7 @@ T Matrix<T, Rows, Columns>::GetElement(int i, int j)
 {
     i -= 1;
     j -= 1; 
-    return _array[i + j*_rows];
+    return _array[i + j*Rows];
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
@@ -153,7 +160,7 @@ T Matrix<T, Rows, Columns>::GetIndexEl(int index)
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-T Matrix<T, Rows, Columns>::operator[](int index)
+T& Matrix<T, Rows, Columns>::operator[](int index)
 {
     return _array[index];
 }
@@ -196,25 +203,25 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator*(const T &value)
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 template <std::size_t OtherColumns> 
-Matrix<T, Columns, OtherColumns> Matrix<T, Rows, Columns>::operator*(const Matrix<T, Columns, OtherColumns> &other) const
+Matrix<T, Rows, OtherColumns> Matrix<T, Rows, Columns>::operator*(const Matrix<T, Columns, OtherColumns> &other) const
 {
-    Matrix<T, Columns, OtherColumns> result;
+    Matrix<T, Rows, OtherColumns> result;
     int numRow = 1;
     T p = 0;
 
-    for (int j = 0; j < _columns; j++)
+    for (int j = 1; j < OtherColumns + 1; j++)
     {
-        for (int k = 0; k < _columns; k++)
+        for (int k = 1; k < Columns + 1; k++)
         {
-           p += (*this).GetElement(numRow, k) * other.GetElement(k, j + numRow);
+           p += (*this).GetElement(numRow, k) * other.GetElement(k, j);
         }
 
-        result[j*_rows + numRow - 1] = p;
+        result[(j - 1)*Rows + numRow - 1] = p;
         p = 0;
 
-        if (j == _columns - 1 && numRow < _rows)
+        if (j == other.GetNumCol() && numRow < Rows)
         {
-            j = -1;
+            j = 0;
             numRow++;
             continue;
         }
@@ -230,10 +237,10 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator+(const Matrix &other
 
     for (int i = 0; i < _array.get_length(); i++)
     {
-        result.SetElement(i) = _array[i] + other.GetIndexEl(i);
+        result[i] = _array[i] + other.GetIndexEl(i);
     }
 
-    return uniq_ptr(result);
+    return result;
 }
 
 template <typename T, size_t Rows, size_t Columns>
@@ -260,13 +267,8 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::Multiply(const T &value) cons
 template <typename T, size_t Rows, size_t Columns>
 Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetInverse() const
 {
-    if (_isSingular)
-    {
-        throw std::runtime_error("Matrix is singular, cannot compute inverse.");
-    }
-
     array_sequence<int> P;
-    Matrix<T, Rows, Columns> *A  = new Martrix(*this);
+    Matrix<T, Rows, Columns> *A  = new Matrix(*this);
     int s = LUDecompose(*A, P);
     return InverseLU(*A, P);
 }
@@ -284,7 +286,7 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetIdentity()
 {
     Matrix<T, Rows, Columns> result;
 
-    for (int i = 1; i < _array.get_length() + 1; i++)
+    for (int i = 1; i < result.GetNumCol() + 1; i++)
     {
         result.SetElement(i, i, 1);
     }
@@ -294,6 +296,7 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetIdentity()
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetScaling(const Vec<T, 3> &scale)
+requires(Rows == 4 && Columns == 4)
 {
     Matrix<T, Rows, Columns> result;
     for (int i = 1; i < 4; i ++)
@@ -306,6 +309,7 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetScaling(const Vec<T, 3> &s
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetRotation(const T &angle, const Vec<T, 3> &axis)
+requires(Rows == 4 && Columns == 4)
 {
     Matrix<T, Rows, Columns> result;
     T c = std::cos(angle);
@@ -331,15 +335,16 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetRotation(const T &angle, c
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetTranslation(const Vec<T, 3> &vector)
+requires(Rows == 4 && Columns == 4)
 {
-    Martix<T, Rows, Columns> result;
+    Matrix<T, Rows, Columns> result;
     for (int i = 1; i < 5; i ++)
     {
         result.SetElement(i, i, 1);
     }
     for (int i = 1; i < 4; i++)
     {
-        result.SetElement(i, 4, scale[i - 1]);
+        result.SetElement(i, 4, vector[i - 1]);
     }
 
     return result;
@@ -349,8 +354,8 @@ template <typename T, std::size_t Rows, std::size_t Columns>
 int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_sequence<int> &P)
 {
     P.clear();
-    P = array_sequence<int>(_rows);
-    for (int i = 0; i < _rows; i++)
+    P = array_sequence<int>(Rows);
+    for (int i = 0; i < Rows; i++)
     {
         P[i] = i;
     }
@@ -360,15 +365,15 @@ int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_seq
     T max_el = 0;
     T det = 0;
 
-    for (int k = 0; k < _columns; k++)
+    for (int k = 0; k < Columns; k++)
     {
         target_line = k;
-        max_el = std::abs(A[k*_columns + k]);
-        for (int g = k; g < _rows; g++)
+        max_el = std::abs(A[k*Columns + k]);
+        for (int g = k; g < Rows; g++)
         {
-            if (max_el < std::abs(A[k*_columns + g]))
+            if (max_el < std::abs(A[k*Columns + g]))
             {
-                max_el = std::abs(A[k*_columns + g]);
+                max_el = std::abs(A[k*Columns + g]);
                 target_line = g;
             }         
         }
@@ -386,13 +391,13 @@ int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_seq
             s += 1; 
         }
 
-        for (int i = k + 1; i < _rows; i++)
+        for (int i = k + 1; i < Rows; i++)
         {
-            T factor = A[k*_rows + i]/A[k*_columns + k];
-            A[k*_rows + i] = factor;
-            for (int j = k + 1; j < _columns; j++)
+            T factor = A[k*Rows + i]/A[k*Columns + k];
+            A[k*Rows + i] = factor;
+            for (int j = k + 1; j < Columns; j++)
             {
-                A[j*_rows + i] -= facor * A[j*_rows + k];
+                A[j*Rows + i] -= factor * A[j*Rows + k];
             }
         }
     }
@@ -403,10 +408,10 @@ int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_seq
 template <typename T, std::size_t Rows, std::size_t Columns>
 Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::InverseLU(const Matrix<T, Rows, Columns> &LU, const array_sequence<int> &P)
 {
-    Matrix<T, Rows, Columns> *result = new Matrix();
-    for (int k = 1; k < _rows + 1; k++)
+    Matrix<T, Rows, Columns> result;
+    for (int k = 1; k < Rows + 1; k++)
     {
-        for (int i = 1; i < _rows + 1; i++)
+        for (int i = 1; i < Rows + 1; i++)
         {
             if (P[i - 1] + 1 == k)
             {
@@ -418,7 +423,7 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::InverseLU(const Matrix<T, Row
             }
         }
 
-        for (int i = 1; i < _rows + 1; i++)
+        for (int i = 1; i < Rows + 1; i++)
         {
             T sum = result->GetElement(i, k);
             for (int j = 1; j < i; j++)
@@ -428,10 +433,10 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::InverseLU(const Matrix<T, Row
             result->SetElement(i, k, sum);
         }
 
-        for (int i = _rows; i >= 0; i--)
+        for (int i = Rows; i > 0; i--)
         {
             T sum = result->GetElement(i, k);
-            for (int j = i + 1; j < _rows + 1; j++)
+            for (int j = i + 1; j < Rows + 1; j++)
             {
                 sum -= LU.GetElement(i, j) * result->GetElement(j, k);
             }
@@ -439,5 +444,5 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::InverseLU(const Matrix<T, Row
         }
     }
 
-    return Matrix<T, Rows, Columns>>(result);
+    return result;
 }

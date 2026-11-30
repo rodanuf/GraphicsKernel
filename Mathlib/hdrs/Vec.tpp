@@ -16,7 +16,7 @@ Vec<T, N>::Vec(const std::initializer_list<T> &list)
 template <typename T, std::size_t N>
 Vec<T, N>& Vec<T, N>::operator=(const Vec &other)
 {
-    for (int i = 0; i < other.length; i++)
+    for (int i = 0; i < N; i++)
     {
         _array[i] = other._array[i];
     }
@@ -28,12 +28,21 @@ Vec<T, N>& Vec<T, N>::operator=(const Vec &other)
 template <typename T, std::size_t N>
 Vec<T, N>& Vec<T, N>::operator+=(const Vec &other)
 {
-    for (int i = 0; i < other.length; i++)
+    for (int i = 0; i < N; i++)
     {
         _array[i] += other._array[i];
     }
 
     return *this;
+}
+
+template <typename T, std::size_t N>
+Vec<T, N>& Vec<T, N>::operator-=(const Vec &other)
+{
+    for (int i = 0; i < N; i++)
+    {
+        _array[i] -= other._array[i];
+    }
 }
 
 
@@ -44,6 +53,18 @@ Vec<T, N> Vec<T, N>::operator+(const Vec &other)
     for (int i = 0; i < other.length; i++)
     {
         result._array[i] = (*this)._array[i] + other._array[i];
+    }
+
+    return result;
+}
+
+template <typename T, std::size_t N>
+Vec<T, N> Vec<T, N>::operator-(const Vec &other)
+{
+    Vec<T, N> result;
+    for (int i = 0; i < N; i++)
+    {
+        result._array[i] = (*this)._array[i] - other._array[i];
     }
 
     return result;
@@ -128,7 +149,7 @@ Vec<T, N> Vec<T, N>::operator^(const Vec &other)
 
 
 template <typename T, std::size_t N>
-Vec<T, N> Vec<T, N>::dot(const Vec<T, N> &other) const
+Vec<T, N> Vec<T, N>::Dot(const Vec<T, N> &other) const
 {
     Vec<T, N> result;
     result = (*this) * other;
@@ -137,7 +158,7 @@ Vec<T, N> Vec<T, N>::dot(const Vec<T, N> &other) const
 
 
 template <typename T, std::size_t N>
-Vec<T, N> Vec<T, N>::cross(const Vec<T, N> &other) const
+Vec<T, N> Vec<T, N>::Cross(const Vec<T, N> &other) const
 {
     Vec<T, N> result;
     result = (*this) ^ other;
@@ -145,14 +166,9 @@ Vec<T, N> Vec<T, N>::cross(const Vec<T, N> &other) const
 }
 
 template <typename T, std::size_t N>
-void Vec<T, N>::normalize()
+void Vec<T, N>::Normalize()
 {
-    T magnitude = 0;
-    for (int i = 0; i < length; i++)
-    {
-        magnitude += _array[i] * _array[i];
-    }
-    magnitude = std::sqrt(magnitude);
+    T magnitude = GetNorm();
 
     if (magnitude != 0)
     {
@@ -163,3 +179,13 @@ void Vec<T, N>::normalize()
     }
 }
 
+template <typename T, std::size_t N>
+T Vec<T, N>::GetNorm() const
+{
+    T magnitude = 0;
+    for (int i = 0; i < length; i++)
+    {
+        magnitude += _array[i] * _array[i];
+    }
+    return std::sqrt(magnitude);
+}

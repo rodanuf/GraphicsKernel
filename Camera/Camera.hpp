@@ -19,6 +19,10 @@ public:
     void SetOmega(float omega);
     void SetPhi(float phi);
     void SetTarget(const Vec<float, 3> &target);
+    void RotatePhi(float deltaPhi);
+    void RotateOmega(float deltaOmega);
+    void Zoom(float coefficient);
+    void Pan(int dx, int dy, float fov, int height);
 
     float GetRadius() const;
     float GetOmega() const;

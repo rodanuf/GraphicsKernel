@@ -12,7 +12,6 @@ class Vec
 {
 private:
     fixed_array<T, N> _array{};
-    std::size_t length{N};
 
 public:
     Vec() = default;
@@ -21,7 +20,9 @@ public:
 
     Vec& operator=(const Vec &other);
     Vec& operator+=(const Vec &other);
+    Vec& operator-=(const Vec &other);
     Vec operator+(const Vec &other);
+    Vec operator-(const Vec &other);
     T operator*=(const Vec &other); // dot product
     Vec& operator*=(const T &num);
     Vec operator*(const T &num);
@@ -30,9 +31,10 @@ public:
     const T& operator[](int i) const;
     Vec operator^(const Vec &other); // cross product
 
-    Vec<T, N> dot(const Vec<T, N> &other) const;
-    Vec<T, N> cross(const Vec<T, N> &other) const;
-    void normalize();
+    Vec<T, N> Dot(const Vec<T, N> &other) const;
+    Vec<T, N> Cross(const Vec<T, N> &other) const;
+    void Normalize();
+    T GetNorm() const;
 
 };
 

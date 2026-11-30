@@ -12,6 +12,23 @@ void Camera::SetPhi(float phi) { _phi = phi; }
 
 void Camera::SetTarget(const Vec<float, 3> &target) { _target = target; }
 
+void Camera::RotatePhi(float deltaPhi)
+{
+    deltaPhi = deltaPhi * (3.14159265358979323846f / 180.0f);
+    _phi += deltaPhi;
+}
+
+void Camera::RotateOmega(float deltaOmega)
+{
+    deltaOmega = deltaOmega * (3.14159265358979323846f / 180.0f);
+    _omega += deltaOmega;
+}
+
+void Camera::Zoom(float coefficient)
+{
+    _radius *= coefficient;
+}
+
 float Camera::GetRadius() const { return _radius; }
 
 float Camera::GetOmega() const { return _omega; }
@@ -37,9 +54,9 @@ Matrix<float, 4, 4> Camera::GetPerspective(float fovY, float aspect, float zNear
 
     res.SetElement(1, 1, 1.0f / (aspect * tanHalfFovy));
     res.SetElement(2, 2, 1.0f / tanHalfFovy);
-    res.SetElement(3, 3, -(zFar + zNear) / (zNear - zFar));
+    res.SetElement(3, 3, (zFar + zNear) / (zNear - zFar));
     res.SetElement(4, 3, -1.0f);
-    res.SetElement(3, 4, -(2.0f * zFar * zNear) / (zNear - zFar));
+    res.SetElement(3, 4, (2.0f * zFar * zNear) / (zNear - zFar));
 
     return res;
 }

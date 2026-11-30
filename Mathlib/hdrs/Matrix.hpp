@@ -30,13 +30,13 @@ public:
     bool IsSingular();
     bool IsIdentity();
 
-    int GetSize();
-    int GetNumRows();
-    int GetNumCol();
+    int GetSize() const;
+    int GetNumRows() const;
+    int GetNumCol() const;
     
-    T CalculateDet();
-    T GetElement(int i, int j);
-    T GetIndexEl(int index);
+    T CalculateDet() const;
+    T GetElement(int i, int j) const;
+    T GetIndexEl(int index) const;
 
     T& operator[](int index);
     

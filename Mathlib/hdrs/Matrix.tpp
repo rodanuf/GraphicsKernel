@@ -107,25 +107,25 @@ bool Matrix<T, Rows, Columns>::IsIdentity()
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-int Matrix<T, Rows, Columns>::GetSize()
+int Matrix<T, Rows, Columns>::GetSize() const
 {
     return _array.get_length();
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-int Matrix<T, Rows, Columns>::GetNumRows()
+int Matrix<T, Rows, Columns>::GetNumRows() const
 {
     return Rows;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-int Matrix<T, Rows, Columns>::GetNumCol()
+int Matrix<T, Rows, Columns>::GetNumCol() const
 {
     return Columns;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-T Matrix<T, Rows, Columns>::CalculateDet()
+T Matrix<T, Rows, Columns>::CalculateDet() const
 {
     Matrix<T, Rows, Columns> A = (*this);
     int s = 0;
@@ -146,7 +146,7 @@ T Matrix<T, Rows, Columns>::CalculateDet()
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-T Matrix<T, Rows, Columns>::GetElement(int i, int j)
+T Matrix<T, Rows, Columns>::GetElement(int i, int j) const
 {
     i -= 1;
     j -= 1; 
@@ -154,7 +154,7 @@ T Matrix<T, Rows, Columns>::GetElement(int i, int j)
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-T Matrix<T, Rows, Columns>::GetIndexEl(int index)
+T Matrix<T, Rows, Columns>::GetIndexEl(int index) const
 {
     return _array[index];
 }
@@ -200,6 +200,27 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator*(const T &value)
 
     return  result;
 } 
+
+template <typename T, std::size_t Rows, std::size_t Columns>
+Vec<T, Rows> Matrix<T, Rows, Columns>::operator*(const Vec<T, Columns> &other)
+{
+    Matrix<T, Rows, Columns> A = *this;
+    Vec<T, Rows> result;
+    T a = 0;
+
+    for (int i = 0; i < Rows; j++)
+    {
+        for (int j = 0; j < Columns; i++)
+        {
+            a = result[j] * A.GetElement(i, j);
+        }
+        
+        result[i] = a;
+        a = 0; 
+    }
+
+    return result;
+}
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 template <std::size_t OtherColumns> 

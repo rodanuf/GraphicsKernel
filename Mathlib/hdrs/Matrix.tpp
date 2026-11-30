@@ -1,7 +1,7 @@
 #include "../hdrs/Matrix.hpp"
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-Matrix<T, Rows, Columns>::Matrix(const array_sequence<T> &array) : 
+Matrix<T, Rows, Columns>::Matrix(const fixed_array<T, Rows * Columns> &array) : 
 _array(array)
 {
     if (array.get_length() != Rows*Columns)
@@ -189,7 +189,7 @@ Matrix<T, Rows, Columns>& Matrix<T, Rows, Columns>::operator+=(const Matrix<T, R
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator*(const T &value)
+Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator*(const T &value) const
 {
     Matrix<T, Rows, Columns> result = *this;
 
@@ -202,17 +202,16 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator*(const T &value)
 } 
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-Vec<T, Rows> Matrix<T, Rows, Columns>::operator*(const Vec<T, Columns> &other)
+Vec<T, Rows> Matrix<T, Rows, Columns>::operator*(const Vec<T, Columns> &other) const
 {
-    Matrix<T, Rows, Columns> A = *this;
     Vec<T, Rows> result;
     T a = 0;
 
-    for (int i = 0; i < Rows; j++)
+    for (int i = 1; i < Rows + 1; i++)
     {
-        for (int j = 0; j < Columns; i++)
+        for (int j = 1; j < Columns + 1; j++)
         {
-            a = result[j] * A.GetElement(i, j);
+            a += other[j] * this->GetElement(i, j);
         }
         
         result[i] = a;
@@ -252,7 +251,7 @@ Matrix<T, Rows, OtherColumns> Matrix<T, Rows, Columns>::operator*(const Matrix<T
 }
 
 template <typename T, size_t Rows, size_t Columns>
-Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator+(const Matrix &other)
+Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::operator+(const Matrix &other) const
 {
     Matrix<T, Rows, Columns> result;
 
@@ -289,9 +288,9 @@ template <typename T, size_t Rows, size_t Columns>
 Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetInverse() const
 {
     array_sequence<int> P;
-    Matrix<T, Rows, Columns> *A  = new Matrix(*this);
-    int s = LUDecompose(*A, P);
-    return InverseLU(*A, P);
+    Matrix<T, Rows, Columns> A = (*this);
+    int s = LUDecompose(A, P);
+    return InverseLU(A, P);
 }
 
 template <typename T, size_t Rows, size_t Columns>
@@ -436,32 +435,32 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::InverseLU(const Matrix<T, Row
         {
             if (P[i - 1] + 1 == k)
             {
-                result->SetElement(i, k, 1);
+                result.SetElement(i, k, 1);
             }
             else
             {
-                result->SetElement(i, k, 0);
+                result.SetElement(i, k, 0);
             }
         }
 
         for (int i = 1; i < Rows + 1; i++)
         {
-            T sum = result->GetElement(i, k);
+            T sum = result.GetElement(i, k);
             for (int j = 1; j < i; j++)
             {
-                sum -= LU.GetElement(i, j) * result->GetElement(j, k);
+                sum -= LU.GetElement(i, j) * result.GetElement(j, k);
             }
-            result->SetElement(i, k, sum);
+            result.SetElement(i, k, sum);
         }
 
         for (int i = Rows; i > 0; i--)
         {
-            T sum = result->GetElement(i, k);
+            T sum = result.GetElement(i, k);
             for (int j = i + 1; j < Rows + 1; j++)
             {
-                sum -= LU.GetElement(i, j) * result->GetElement(j, k);
+                sum -= LU.GetElement(i, j) * result.GetElement(j, k);
             }
-            result->SetElement(i, k, sum / LU.GetElement(i, i));
+            result.SetElement(i, k, sum / LU.GetElement(i, i));
         }
     }
 

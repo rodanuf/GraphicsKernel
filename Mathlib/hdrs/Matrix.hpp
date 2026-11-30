@@ -17,14 +17,14 @@ private:
 
 public:
     Matrix() = default;
-    explicit Matrix(const array_sequence<T> &array);
+    explicit Matrix(const fixed_array<T, Rows * Columns> &array);
     Matrix(const Matrix<T, Rows, Columns> &other);
 
     void AddElement(int index, const T &num); // rewrite without void
     void SwapRows(int rowOne, int rowTwo);
     void SwapColumns(int colOne, int colTwo);
     void SetElement(int i, int j, const T &num);
-    void Transpose();
+    void Transpose() requires (Rows == Columns && Rows > 0);
 
     bool IsSquare();
     bool IsSingular();
@@ -34,26 +34,27 @@ public:
     int GetNumRows() const;
     int GetNumCol() const;
     
-    T CalculateDet() const;
+    T CalculateDet() const requires (Columns == Rows && Rows > 0);
     T GetElement(int i, int j) const;
     T GetIndexEl(int index) const;
 
+    const T& operator[](int index) const;
     T& operator[](int index);
     
     Matrix& operator=(const Matrix &other);
     Matrix& operator+=(const Matrix &other);
-    Matrix operator*(const T &value);
-    Vec<T, Rows> operator*(const Vec<T, Columns> &other);
+    Matrix operator*(const T &value) const;
+    Vec<T, Rows> operator*(const Vec<T, Columns> &other) const;
     template <std::size_t OtherColumns>
     Matrix<T, Rows, OtherColumns> operator*(const Matrix<T, Columns, OtherColumns> &other) const;
-    Matrix operator+(const Matrix &other);
+    Matrix operator+(const Matrix &other) const;
 
 
 
     Matrix Add(const Matrix &other) const;
     Matrix Multiply(const Matrix &other) const;
     Matrix Multiply(const T &value) const;
-    Matrix GetInverse() const;
+    Matrix GetInverse() const requires (Rows == Columns && Rows > 0);
     Matrix GetTranspose() const;
     static Matrix GetIdentity();
     static Matrix GetScaling(const Vec<T, 3> &scale) requires(Rows == 4 && Columns == 4);

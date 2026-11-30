@@ -26,12 +26,12 @@ public:
     T operator*=(const Vec &other); // dot product
     Vec& operator*=(const T &num);
     Vec operator*(const T &num);
-    T operator*(const Vec &other);
+    T operator*(const Vec &other) const;
     T& operator[](int i);
     const T& operator[](int i) const;
-    Vec operator^(const Vec &other); // cross product
+    Vec operator^(const Vec &other) const; // cross product
 
-    Vec<T, N> Dot(const Vec<T, N> &other) const;
+    T Dot(const Vec<T, N> &other) const;
     Vec<T, N> Cross(const Vec<T, N> &other) const;
     void Normalize();
     T GetNorm() const;

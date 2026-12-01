@@ -29,6 +29,29 @@ void Camera::Zoom(float coefficient)
     _radius *= coefficient;
 }
 
+void Camera::Pan(int dx, int dy, float fov, int height)
+{
+    if (height <= 0 )
+    {
+        throw std::logic_error("height must be positive");
+    }
+    
+    fov *= (3.14159265358979323846f / 180.0f);
+    float wop = (2 * _radius * std::tan(fov/2)) / height;
+
+    float right = dx * wop;
+    float up = dy * wop;
+
+    Matrix<float, 4, 4> m = GetViewMatrix();
+    Vec<float, 3> r = {m.GetElement(1, 1), m.GetElement(1, 2), m.GetElement(1, 3)};
+    Vec<float, 3> u = {m.GetElement(2, 1), m.GetElement(2, 2), m.GetElement(2, 3)};
+    r *= right;
+    u *= up;
+
+    _target += r * (-1);
+    _target += u;
+}
+
 float Camera::GetRadius() const { return _radius; }
 
 float Camera::GetOmega() const { return _omega; }

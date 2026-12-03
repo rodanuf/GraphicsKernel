@@ -1,19 +1,77 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.24)
 project(GraphicsKernel LANGUAGES CXX)
 
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 include(FetchContent)
+include(CTest)
 
 FetchContent_Declare(
     lab3_2ndsem
     GIT_REPOSITORY https://github.com/rodanuf/lab3_2ndsem
     GIT_TAG main
+    SOURCE_SUBDIR _unused
 )
 
 FetchContent_Declare(
     pointers
     GIT_REPOSITORY https://github.com/rodanuf/pointers
     GIT_TAG main
+    SOURCE_SUBDIR _unused
 )
 
 FetchContent_MakeAvailable(lab3_2ndsem pointers)
 
+add_library(lab3_2ndsem INTERFACE)
+
+target_include_directories(lab3_2ndsem INTERFACE
+    ${lab3_2ndsem_SOURCE_DIR}/headers
+)
+
+add_library(pointers INTERFACE)
+
+target_include_directories(pointers INTERFACE
+    ${pointers_SOURCE_DIR}/headers
+)
+
+add_library(Mathlib INTERFACE)
+
+target_include_directories(Mathlib INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Mathlib/hdrs
+)
+
+target_compile_features(Mathlib INTERFACE
+
+    cxx_std_20
+)
+
+target_link_libraries(Mathlib INTERFACE
+
+    lab3_2ndsem
+    pointers
+)
+
+add_library(Camera STATIC
+    Camera/Camera.cpp
+)
+
+target_include_directories(Camera PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Camera
+)
+
+target_link_libraries(Camera PUBLIC
+    Mathlib
+)
+
+add_library(GraphicsKernel INTERFACE)
+
+target_link_libraries(GraphicsKernel INTERFACE
+    Mathlib
+    Camera
+)
+
+if (BUILD_TESTING)
+    add_subdirectory(Tests)
+endif()

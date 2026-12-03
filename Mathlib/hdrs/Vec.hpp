@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-#include "build/_deps/lab3_2ndsem-src/headers/fixed_array.hpp"
+#include <fixed_array.hpp>
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 class Matrix;
@@ -23,18 +23,17 @@ public:
     Vec& operator-=(const Vec &other);
     Vec operator+(const Vec &other);
     Vec operator-(const Vec &other);
-    T operator*=(const Vec &other); // dot product
     Vec& operator*=(const T &num);
     Vec operator*(const T &num);
     T operator*(const Vec &other) const;
     T& operator[](int i);
     const T& operator[](int i) const;
-    Vec operator^(const Vec &other) const; // cross product
+    Vec operator^(const Vec &other) const requires (N == 3); // cross product
 
     T Dot(const Vec<T, N> &other) const;
     Vec<T, N> Cross(const Vec<T, N> &other) const;
-    void Normalize();
-    T GetNorm() const;
+    void Normalize() requires (std::floating_point<T>);
+    T GetNorm() const requires (std::floating_point<T>);
 
 };
 

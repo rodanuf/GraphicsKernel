@@ -70,7 +70,7 @@ Matrix<float, 4, 4> Camera::GetViewMatrix() const
 
 Matrix<float, 4, 4> Camera::GetPerspective(float fovY, float aspect, float zNear, float zFar) 
 {
-    Matrix<float, 4, 4> res{};
+    Matrix<float, 4, 4> res;
 
     fovY = fovY * (3.14159265358979323846f / 180.0f); // Convert degrees to radians
     float tanHalfFovy = std::tan(fovY / 2.0f);

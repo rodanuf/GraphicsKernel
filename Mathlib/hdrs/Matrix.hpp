@@ -1,7 +1,7 @@
 #pragma once
 
-#include "build/_deps/lab3_2ndsem-src/headers/fixed_array.hpp"
-#include "build/_deps/lab3_2ndsem-src/headers/array_sequence.hpp"
+#include <fixed_array.hpp>
+#include <array_sequence.hpp>
 
 #include <cmath>
 #include <stdexcept>
@@ -62,8 +62,8 @@ public:
     static Matrix GetTranslation(const Vec<T, 3> &vector) requires(Rows == 4 && Columns == 4);
 
 private:
-    int LUDecompose(Matrix &A, array_sequence<int> &P);
-    Matrix InverseLU(const Matrix &A, const array_sequence<int> &P);
+    int LUDecompose(Matrix &A, array_sequence<int> &P) const;
+    Matrix InverseLU(const Matrix &A, const array_sequence<int> &P) const;
 };
 
 #include "Vec.hpp"

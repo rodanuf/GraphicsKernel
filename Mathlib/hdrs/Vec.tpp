@@ -1,7 +1,7 @@
 #include "Vec.hpp"
 
 template <typename T, std::size_t N>
-Vec<T, N>::Vec(const Vec &other) : _array(other._array), length(other.length) {}
+Vec<T, N>::Vec(const Vec &other) : _array(other._array) {}
 
 template <typename T, std::size_t N>
 Vec<T, N>::Vec(const std::initializer_list<T> &list)
@@ -48,6 +48,8 @@ Vec<T, N>& Vec<T, N>::operator-=(const Vec &other)
     {
         _array[i] -= other._array[i];
     }
+
+    return *this;
 }
 
 
@@ -70,19 +72,6 @@ Vec<T, N> Vec<T, N>::operator-(const Vec &other)
     for (int i = 0; i < N; i++)
     {
         result._array[i] = (*this)._array[i] - other._array[i];
-    }
-
-    return result;
-}
-
-
-template <typename T, std::size_t N>
-T Vec<T, N>::operator*=(const Vec &other)
-{
-    T result = 0;
-    for (int i = 0; i < N; i++)
-    {
-        result += _array[i] * other._array[i];
     }
 
     return result;
@@ -139,14 +128,10 @@ const T& Vec<T, N>::operator[](int i) const
     return _array[i];
 }
 
-template <typename T, std::size_t N>
-const T& Vec<T, N>::operator[](int i) const
-{
-    return _array[i];
-}
 
 template <typename T, std::size_t N>
 Vec<T, N> Vec<T, N>::operator^(const Vec &other) const
+requires (N == 3)
 {
     static_assert(N == 3, "Cross product is only defined for 3D vectors.");
 
@@ -178,6 +163,8 @@ Vec<T, N> Vec<T, N>::Cross(const Vec<T, N> &other) const
 
 template <typename T, std::size_t N>
 void Vec<T, N>::Normalize()
+requires (std::floating_point<T>)
+
 {
     T magnitude = GetNorm();
 
@@ -192,6 +179,7 @@ void Vec<T, N>::Normalize()
 
 template <typename T, std::size_t N>
 T Vec<T, N>::GetNorm() const
+requires (std::floating_point<T>)
 {
     T magnitude = 0;
     for (int i = 0; i < N; i++)

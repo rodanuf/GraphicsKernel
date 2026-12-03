@@ -56,15 +56,11 @@ void Matrix<T, Rows, Columns>::SetElement(int i, int j, const T &num)
     i -= 1;
     j -= 1;
     _array[i + j*Rows] = num;
-
-    if (i == j && num != 1)
-    {
-        _isIdentity = false;
-    }
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 void Matrix<T, Rows, Columns>::Transpose()
+requires (Rows == Columns && Rows > 0)
 {
     if (Rows == Columns)
     {
@@ -97,13 +93,36 @@ bool Matrix<T, Rows, Columns>::IsSquare()
 template <typename T, std::size_t Rows, std::size_t Columns>
 bool Matrix<T, Rows, Columns>::IsSingular()
 {
-    return _isSingular;
+    if (std::abs(CalculateDet()) < 1e-9)
+    {
+        return 1;
+    }
+
+    return 0;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 bool Matrix<T, Rows, Columns>::IsIdentity()
 {
-    return _isIdentity;
+    if (IsSquare())
+    {
+        for (int i = 0; i < Rows * Columns; i++)
+        {
+            if (i % (Rows + 1) == 0 && (*this)[i] != 1)
+            {
+                return 0;
+            }
+
+            if (i % (Rows + 1) != 0 && (*this)[i] != 0)
+            {
+                return 0;
+            }
+        }
+
+        return 1;
+    }
+
+    return 0;
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
@@ -126,6 +145,7 @@ int Matrix<T, Rows, Columns>::GetNumCol() const
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 T Matrix<T, Rows, Columns>::CalculateDet() const
+requires (Columns == Rows && Rows > 0)
 {
     Matrix<T, Rows, Columns> A = (*this);
     int s = 0;
@@ -160,6 +180,12 @@ T Matrix<T, Rows, Columns>::GetIndexEl(int index) const
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
+const T& Matrix<T, Rows, Columns>::operator[](int index) const
+{
+    return _array[index];
+}
+
+template <typename T, std::size_t Rows, std::size_t Columns>
 T& Matrix<T, Rows, Columns>::operator[](int index)
 {
     return _array[index];
@@ -171,8 +197,6 @@ Matrix<T, Rows, Columns>& Matrix<T, Rows, Columns>::operator=(const Matrix<T, Ro
     if (this != &other)
     {
         _array = other._array;
-        _isSingular = other._isSingular;
-        _isIdentity = other._isIdentity;
     }
     return *this;
 }
@@ -207,11 +231,11 @@ Vec<T, Rows> Matrix<T, Rows, Columns>::operator*(const Vec<T, Columns> &other) c
     Vec<T, Rows> result;
     T a = 0;
 
-    for (int i = 1; i < Rows + 1; i++)
+    for (int i = 0; i < Rows; i++)
     {
-        for (int j = 1; j < Columns + 1; j++)
+        for (int j = 0; j < Columns; j++)
         {
-            a += other[j] * this->GetElement(i, j);
+            a += other[j] * this->GetElement(i + 1, j + 1);
         }
         
         result[i] = a;
@@ -286,6 +310,7 @@ Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::Multiply(const T &value) cons
 
 template <typename T, size_t Rows, size_t Columns>
 Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::GetInverse() const
+requires (Rows == Columns && Rows > 0)
 {
     array_sequence<int> P;
     Matrix<T, Rows, Columns> A = (*this);
@@ -371,7 +396,7 @@ requires(Rows == 4 && Columns == 4)
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_sequence<int> &P)
+int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_sequence<int> &P) const
 {
     P.clear();
     P = array_sequence<int>(Rows);
@@ -399,7 +424,6 @@ int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_seq
         }
         if (max_el < std::pow(10, -12))
         {
-            _isIdentity = true;
             return det;
         }
         if (k != target_line)
@@ -426,7 +450,7 @@ int Matrix<T, Rows, Columns>::LUDecompose(Matrix<T, Rows, Columns> &A, array_seq
 }
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::InverseLU(const Matrix<T, Rows, Columns> &LU, const array_sequence<int> &P)
+Matrix<T, Rows, Columns> Matrix<T, Rows, Columns>::InverseLU(const Matrix<T, Rows, Columns> &LU, const array_sequence<int> &P) const
 {
     Matrix<T, Rows, Columns> result;
     for (int k = 1; k < Rows + 1; k++)

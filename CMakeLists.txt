@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(GraphicsKernel LANGUAGES CXX)
+project(GraphicsKernel LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -7,6 +7,20 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
 include(CTest)
+
+
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    glfw
+    GIT_REPOSITORY https://github.com/glfw/glfw.git
+    GIT_TAG 3.4
+)
+
+FetchContent_MakeAvailable(glfw)
 
 FetchContent_Declare(
     lab3_2ndsem
@@ -75,3 +89,14 @@ target_link_libraries(GraphicsKernel INTERFACE
 if (BUILD_TESTING)
     add_subdirectory(Tests)
 endif()
+
+add_executable(GraphicsKernelApp
+    Application/main.cpp
+    Application/Application.cpp
+    Application/Window.cpp
+)
+
+target_link_libraries(GraphicsKernelApp PRIVATE
+    GraphicsKernel
+    glfw
+)

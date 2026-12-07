@@ -23,6 +23,23 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glfw)
 
 FetchContent_Declare(
+    glad
+    GIT_REPOSITORY https://github.com/Dav1dde/glad.git
+    GIT_TAG v2.0.6
+    SOURCE_SUBDIR cmake
+)
+
+FetchContent_MakeAvailable(glad)
+
+glad_add_library(
+    glad_gl_core_43
+    STATIC
+    REPRODUCIBLE
+    API gl:core=4.3
+)
+
+
+FetchContent_Declare(
     lab3_2ndsem
     GIT_REPOSITORY https://github.com/rodanuf/lab3_2ndsem
     GIT_TAG main
@@ -47,7 +64,7 @@ target_include_directories(lab3_2ndsem INTERFACE
 add_library(pointers INTERFACE)
 
 target_include_directories(pointers INTERFACE
-    ${pointers_SOURCE_DIR}/headers
+    ${pointers_SOURCE_DIR}
 )
 
 add_library(Mathlib INTERFACE)
@@ -94,9 +111,15 @@ add_executable(GraphicsKernelApp
     Application/main.cpp
     Application/Application.cpp
     Application/Window.cpp
+    Application/WindowManager.cpp
 )
 
 target_link_libraries(GraphicsKernelApp PRIVATE
     GraphicsKernel
     glfw
+    glad_gl_core_43
+)
+
+target_compile_definitions(GraphicsKernelApp PRIVATE
+    GLFW_INCLUDE_NONE
 )

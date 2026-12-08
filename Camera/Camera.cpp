@@ -1,4 +1,5 @@
 #include "Camera.hpp"
+#include <algorithm>
 
 Camera::Camera() : _radius(1.0f), _omega(0.0f), _phi(0.0f) {}
 
@@ -15,7 +16,8 @@ void Camera::SetTarget(const Vec<float, 3> &target) { _target = target; }
 void Camera::RotatePhi(float deltaPhi)
 {
     deltaPhi = deltaPhi * (3.14159265358979323846f / 180.0f);
-    _phi += deltaPhi;
+
+    SetPhi(_phi + deltaPhi);
 }
 
 void Camera::RotateOmega(float deltaOmega)
@@ -29,7 +31,7 @@ void Camera::Zoom(float coefficient)
     _radius *= coefficient;
 }
 
-void Camera::Pan(int dx, int dy, float fov, int height)
+void Camera::Pan(float dx, float dy, float fov, int height)
 {
     if (height <= 0 )
     {

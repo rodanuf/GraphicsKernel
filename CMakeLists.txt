@@ -137,6 +137,7 @@ add_executable(GraphicsKernelApp
     Application/Application.cpp
     Application/Window.cpp
     Application/WindowManager.cpp
+    Application/Input.cpp
 )
 
 target_link_libraries(GraphicsKernelApp PRIVATE

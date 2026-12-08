@@ -22,7 +22,7 @@ public:
     void RotatePhi(float deltaPhi);
     void RotateOmega(float deltaOmega);
     void Zoom(float coefficient);
-    void Pan(int dx, int dy, float fov, int height);
+    void Pan(float dx, float dy, float fov, int height);
 
     float GetRadius() const;
     float GetOmega() const;

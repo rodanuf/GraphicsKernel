@@ -1,6 +1,8 @@
 #include <glad/gl.h>
 #include "Application.hpp"
-#include <iostream>
+#include <cmath>
+#include <algorithm>
+
 
 Application::Application()
     : _windowManager()
@@ -8,6 +10,9 @@ Application::Application()
     _windowManager.Initialize();
 
     InitializeOpenGL();
+
+    _camera.RotateOmega(35.0f);
+    _camera.RotatePhi(25.0f);
 }
 
 void Application::Run()
@@ -61,13 +66,8 @@ void Application::Run()
 
     using Mat4 = Matrix<float, 4, 4>;
 
-    Camera camera(3.0f, 0.0f, 0.0f);
-
-    camera.RotateOmega(35.0f);
-    camera.RotatePhi(25.0f);
-
     const Mat4 model = Mat4::GetIdentity();
-    Mat4 view = camera.GetViewMatrix();
+    Mat4 view = _camera.GetViewMatrix();
 
     const auto [width, height] =
         window.GetFramebufferSize();
@@ -77,7 +77,7 @@ void Application::Run()
                              : 1.0f;
 
     Mat4 projection = Camera::GetPerspective(
-        45.0f,
+        _fovY,
         aspect,
         0.1f,
         100.0f);
@@ -112,6 +112,8 @@ void Application::Run()
         
         ProcessInput();
 
+        window.GetInput().ResetFrame();
+
         if (window.ShouldClose())
         {
             break;
@@ -133,7 +135,7 @@ void Application::Run()
         if (resized)
         {
             projection = Camera::GetPerspective(
-                45.0f,
+                _fovY,
                 static_cast<float>(width) / height,
                 0.1f,
                 100.0f);
@@ -141,7 +143,7 @@ void Application::Run()
             shader.SetMat4("uProjection", projection);
         }
 
-        view = camera.GetViewMatrix();
+        view = _camera.GetViewMatrix();
 
         shader.SetMat4("uView", view);
 
@@ -192,9 +194,72 @@ void Application::ProcessInput()
     auto& window = _windowManager.GetWindow();
     GLFWwindow* glfwWindow = window.GetGLFWwindow();
 
-    if (glfwGetKey(glfwWindow, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+    auto &input = window.GetInput();
+
+    const auto delta = input.GetCursorDelta();
+
+    if (input.IsKeyPressed(GLFW_KEY_ESCAPE))
     {
         window.Close();
+        return;
+    }
+
+    if (input.IsMouseButtonDown(GLFW_MOUSE_BUTTON_LEFT))
+    {
+        _camera.RotateOmega(
+            static_cast<float>(-delta.x * _mouseSensitivity));
+
+        _camera.RotatePhi(
+            static_cast<float>(-delta.y * _mouseSensitivity));
+    }
+
+    const double scroll = input.GetScrollDelta();
+
+    if (scroll != 0.0)
+    {
+        const float coefficient = std::exp(
+            -_zoomSensitivity * static_cast<float>(scroll));
+
+        _camera.Zoom(coefficient);
+        _camera.SetRadius(
+            std::clamp(_camera.GetRadius(), 1.2f, 50.0f));
+    }
+
+    if (input.IsMouseButtonDown(GLFW_MOUSE_BUTTON_RIGHT))
+    {
+        const int height = window.GetHeight();
+
+        if (height > 0)
+        {
+            _camera.Pan(
+                static_cast<float>(delta.x),
+                static_cast<float>(delta.y),
+                _fovY,
+                height);
+        }
+    }
+
+    if (input.IsKeyPressed(GLFW_KEY_F))
+    {
+        _camera.SetRadius(3.0f);
+
+        _camera.SetTarget(
+            Vec<float, 3>{0.0f, 0.0f, 0.0f});
+
+        _camera.SetOmega(0.0f);
+        _camera.SetPhi(0.0f);
+
+        _camera.RotateOmega(35.0f);
+        _camera.RotatePhi(25.0f);
+    }
+
+    if (input.IsKeyPressed(GLFW_KEY_TAB))
+    {
+        _wireframe = !_wireframe;
+
+        glPolygonMode(
+            GL_FRONT_AND_BACK,
+            _wireframe ? GL_LINE : GL_FILL);
     }
 }
 

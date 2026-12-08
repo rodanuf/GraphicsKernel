@@ -14,24 +14,44 @@ void Application::Run()
 {
     auto& window = _windowManager.GetWindow();
 
-    const Vertex verticesr[] = {
-        {{-0.9f, -0.5f, 0.0f}},
-        {{-0.1f, -0.5f, 0.0f}},
-        {{-0.1f, 0.5f, 0.0f}},
-        {{-0.9f, 0.5f, 0.0f}}
+    const Vertex vertices[] = {
+        // Задняя грань (z = -0.5)
+        {{-0.5f, -0.5f, -0.5f}}, // 0
+        {{0.5f, -0.5f, -0.5f}},  // 1
+        {{0.5f, 0.5f, -0.5f}},   // 2
+        {{-0.5f, 0.5f, -0.5f}},  // 3
+
+        // Передняя грань (z = 0.5)
+        {{-0.5f, -0.5f, 0.5f}}, // 4
+        {{0.5f, -0.5f, 0.5f}},  // 5
+        {{0.5f, 0.5f, 0.5f}},   // 6
+        {{-0.5f, 0.5f, 0.5f}}   // 7
     };
 
-    const GLuint indicesr[] = {
-        0, 1, 2,
-        2, 3, 0};
+    const GLuint indices[] = {
+        // Задняя грань
+        0, 3, 2,
+        2, 1, 0,
 
-    const Vertex verticest[] = {
-        {{0.1f, -0.5f, 0.0f}},
-        {{0.9f, -0.5f, 0.0f}},
-        {{0.5f, 0.5f, 0.0f}}};
+        // Передняя грань
+        4, 5, 6,
+        6, 7, 4,
 
-    const GLuint indicest[] = {
-        0, 1, 2
+        // Левая грань
+        0, 4, 7,
+        7, 3, 0,
+
+        // Правая грань
+        1, 2, 6,
+        6, 5, 1,
+
+        // Нижняя грань
+        0, 1, 5,
+        5, 4, 0,
+
+        // Верхняя грань
+        3, 7, 6,
+        6, 2, 3
     };
 
     ShaderProgram shader(
@@ -39,14 +59,46 @@ void Application::Run()
         "Render/Shaders/Basic.frag"
     );
 
-    Mesh triangle(verticest, indicest);
-    Mesh rectangle(verticesr, indicesr);
+    using Mat4 = Matrix<float, 4, 4>;
+
+    Camera camera(3.0f, 0.0f, 0.0f);
+
+    camera.RotateOmega(35.0f);
+    camera.RotatePhi(25.0f);
+
+    const Mat4 model = Mat4::GetIdentity();
+    Mat4 view = camera.GetViewMatrix();
+
+    const auto [width, height] =
+        window.GetFramebufferSize();
+
+    const float aspect = (width > 0 && height > 0)
+                             ? static_cast<float>(width) / height
+                             : 1.0f;
+
+    Mat4 projection = Camera::GetPerspective(
+        45.0f,
+        aspect,
+        0.1f,
+        100.0f);
+
+    shader.SetMat4("uModel", model);
+    shader.SetMat4("uView", view);
+    shader.SetMat4("uProjection", projection);
+
+    Mesh cube(vertices, indices);
+
+    cube.Bind();
+
     Renderer renderer;
 
     _lastFrameTime = _windowManager.GetTime();
 
+    bool firstFrame = true;
+
     while (_windowManager.IsWindowOpen() && !_windowManager.ShouldClose())
     {
+
         _windowManager.PollEvents();
 
         if (window.ShouldClose())
@@ -57,7 +109,7 @@ void Application::Run()
         const double currentTime = _windowManager.GetTime();
         _deltaTime = currentTime - _lastFrameTime;
         _lastFrameTime = currentTime;
-
+        
         ProcessInput();
 
         if (window.ShouldClose())
@@ -78,10 +130,24 @@ void Application::Run()
             continue;
         }
 
+        if (resized)
+        {
+            projection = Camera::GetPerspective(
+                45.0f,
+                static_cast<float>(width) / height,
+                0.1f,
+                100.0f);
+
+            shader.SetMat4("uProjection", projection);
+        }
+
+        view = camera.GetViewMatrix();
+
+        shader.SetMat4("uView", view);
+
         renderer.Clear(0.1f, 0.15f, 0.2f);
 
-        renderer.Draw(rectangle, shader);
-        renderer.Draw(triangle, shader);
+        renderer.Draw(cube, shader);
         // TODO: Investigate framebuffer presentation issues on Windows.
         // Temporary workaround for rendering freezes after window resizing.
         if (resized)
@@ -89,13 +155,15 @@ void Application::Run()
             glFinish();
         }
         window.SwapBuffers();
+
+        firstFrame = false;
     }
 }
 
 void Application::InitializeOpenGL()
 {
     const int version = gladLoadGL(glfwGetProcAddress);
-    glfwSwapInterval(1);
+    glfwSwapInterval(0);
 
     if (version == 0)
     {
@@ -107,6 +175,16 @@ void Application::InitializeOpenGL()
         throw std::runtime_error("OpenGL 4.3 is not supported.");
     }
 
+    glEnable(GL_DEBUG_OUTPUT);
+
+    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+
+    glDisable(GL_CULL_FACE);
+
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }
 
 void Application::ProcessInput()

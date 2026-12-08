@@ -1,8 +1,12 @@
 #version 430 core
 
+in vec3 vLocalPosition;
+
 out vec4 FragColor;
 
 void main()
 {
-    FragColor = vec4(0.8, 0.3, 0.2, 1.0);
+    vec3 color = vLocalPosition + vec3(0.5);
+
+    FragColor = vec4(color, 1.0);
 }

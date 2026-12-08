@@ -49,7 +49,7 @@ IndexBuffer& IndexBuffer::operator=(IndexBuffer&& other) noexcept
 
 void IndexBuffer::Bind() const
 {
-    glBindBuffer(GL_COPY_WRITE_BUFFER, _bufferID);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _bufferID);
 }
 
 GLuint IndexBuffer::GetID() const noexcept

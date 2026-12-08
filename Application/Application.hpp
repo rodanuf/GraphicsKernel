@@ -8,6 +8,7 @@
 #include <Mesh.hpp>
 #include <Render.hpp>
 #include <glad/gl.h>
+#include <Camera.hpp>
 
 class Application
 {
@@ -24,7 +25,7 @@ public:
     Application();
     ~Application() = default;
 
-    void Run();
+        void Run();
 
 private:
     void InitializeOpenGL();

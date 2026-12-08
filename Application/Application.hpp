@@ -1,6 +1,9 @@
 #pragma once
 
 #include "WindowManager.hpp"
+#include <Shader.hpp>
+#include <VertexArray.hpp>
+#include <VertexBuffer.hpp>
 #include <glad/gl.h>
 
 class Application
@@ -23,7 +26,7 @@ public:
 private:
     void InitializeOpenGL();
     void ProcessInput();
-    void UpdateFramebuffer();
+    bool UpdateFramebuffer();
     void Update(double deltaTime);
-    void Render();
+    void Render(const ShaderProgram& shader, const VertexArray& vao);
 };

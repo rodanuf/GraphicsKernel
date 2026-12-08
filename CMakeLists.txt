@@ -96,11 +96,31 @@ target_link_libraries(Camera PUBLIC
     Mathlib
 )
 
+add_library(Render STATIC
+    Render/Shader.cpp
+    Render/VertexArray.cpp
+    Render/VertexBuffer.cpp
+)
+
+target_include_directories(Render PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Render
+)
+
+target_link_libraries(Render PUBLIC
+    glad_gl_core_43
+    Mathlib
+)
+
+target_compile_definitions(Render PUBLIC
+    GLFW_INCLUDE_NONE
+)
+
 add_library(GraphicsKernel INTERFACE)
 
 target_link_libraries(GraphicsKernel INTERFACE
     Mathlib
     Camera
+    Render
 )
 
 if (BUILD_TESTING)

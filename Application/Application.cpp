@@ -1,5 +1,6 @@
 #include <glad/gl.h>
 #include "Application.hpp"
+#include <iostream>
 
 Application::Application()
     : _windowManager()
@@ -12,6 +13,31 @@ Application::Application()
 void Application::Run()
 {
     auto& window = _windowManager.GetWindow();
+
+    const float vertices[] = {
+        -0.5f, -0.5f, 0.0f,
+        0.5f, -0.5f, 0.0f,
+        0.0f, 0.5f, 0.0f
+    };
+
+    ShaderProgram shader(
+        "Render/Shaders/Basic.vert",
+        "Render/Shaders/Basic.frag"
+    );
+
+    VertexBuffer vbo(vertices, sizeof(vertices));
+
+    VertexArray vao;
+
+    vao.AddAttribute(
+        vbo,
+        0,
+        3,
+        GL_FLOAT,
+        GL_FALSE,
+        3 * sizeof(float),
+        0
+    );
 
     _lastFrameTime = _windowManager.GetTime();
 
@@ -35,21 +61,34 @@ void Application::Run()
             break;
         }
 
-        UpdateFramebuffer();
+        const bool resized = UpdateFramebuffer();
         Update(_deltaTime);
 
         const auto [width, height] = window.GetFramebufferSize();
-        if (width > 0 && height > 0)
+        if (width <= 0 || height <= 0)
         {
-            Render();
-            window.SwapBuffers();
+            glfwWaitEventsTimeout(0.1);
+
+            _lastFrameTime = _windowManager.GetTime();
+
+            continue;
         }
+
+        Render(shader, vao);
+// TODO: Investigate framebuffer presentation issues on Windows.
+// Temporary workaround for rendering freezes after window resizing.
+        if (resized)
+        {
+            glFinish();
+        }
+        window.SwapBuffers();
     }
 }
 
 void Application::InitializeOpenGL()
 {
     const int version = gladLoadGL(glfwGetProcAddress);
+    glfwSwapInterval(1);
 
     if (version == 0)
     {
@@ -74,23 +113,24 @@ void Application::ProcessInput()
     }
 }
 
-void Application::UpdateFramebuffer()
+bool Application::UpdateFramebuffer()
 {
     auto& window = _windowManager.GetWindow();
     if (!window.IsFramebufferResized())
     {
-        return;
+        return false;
     }
 
     const auto [width, height] = window.GetFramebufferSize();
 
-    if (width == 0 || height == 0)
+    if (width <= 0 || height <= 0)
     {
-        return;
+        return false;
     }
 
     glViewport(0, 0, width, height);
     window.ResetFramebufferResized();
+    return true;
 }
 
 void Application::Update(double deltaTime)
@@ -98,9 +138,13 @@ void Application::Update(double deltaTime)
     // Update your application state here
 }
 
-void Application::Render()
+void Application::Render(const ShaderProgram& shader, const VertexArray& vao)
 {
     glClearColor(0.1f, 0.15f, 0.2f, 1.0f);
-
     glClear(GL_COLOR_BUFFER_BIT);
+
+    shader.Bind();
+    vao.Bind();
+
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 }

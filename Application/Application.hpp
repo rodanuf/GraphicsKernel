@@ -3,7 +3,10 @@
 #include "WindowManager.hpp"
 #include <Shader.hpp>
 #include <VertexArray.hpp>
+#include <IndexBuffer.hpp>
 #include <VertexBuffer.hpp>
+#include <Mesh.hpp>
+#include <Render.hpp>
 #include <glad/gl.h>
 
 class Application
@@ -28,5 +31,5 @@ private:
     void ProcessInput();
     bool UpdateFramebuffer();
     void Update(double deltaTime);
-    void Render(const ShaderProgram& shader, const VertexArray& vao);
+    void Render(const ShaderProgram& shader, const VertexArray& vao, const IndexBuffer& ebo);
 };

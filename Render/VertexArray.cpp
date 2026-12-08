@@ -38,6 +38,12 @@ void VertexArray::Bind() const
     glBindVertexArray(_arrayID);
 }
 
+void VertexArray::SetIndexBuffer(const IndexBuffer& buffer)
+{
+    Bind();
+    buffer.Bind();
+}
+
 void VertexArray::Unbind()
 {
     glBindVertexArray(0);

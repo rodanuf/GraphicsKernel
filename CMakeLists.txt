@@ -100,6 +100,9 @@ add_library(Render STATIC
     Render/Shader.cpp
     Render/VertexArray.cpp
     Render/VertexBuffer.cpp
+    Render/IndexBuffer.cpp
+    Render/Mesh.cpp
+    Render/Render.cpp
 )
 
 target_include_directories(Render PUBLIC
@@ -114,6 +117,8 @@ target_link_libraries(Render PUBLIC
 target_compile_definitions(Render PUBLIC
     GLFW_INCLUDE_NONE
 )
+
+target_compile_features(Render PUBLIC cxx_std_20)
 
 add_library(GraphicsKernel INTERFACE)
 

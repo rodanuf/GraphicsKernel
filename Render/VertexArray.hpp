@@ -3,6 +3,7 @@
 #include <glad/gl.h>
 #include <cstddef>
 #include "VertexBuffer.hpp"
+#include "IndexBuffer.hpp"
 
 class VertexArray
 {
@@ -19,6 +20,7 @@ public:
     VertexArray& operator=(VertexArray&& other) noexcept;
 
     void Bind() const;
+    void SetIndexBuffer(const IndexBuffer& buffer);
     static void Unbind();
     void AddAttribute(
         const VertexBuffer& buffer,

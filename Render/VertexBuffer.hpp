@@ -3,13 +3,6 @@
 #include <glad/gl.h>
 #include <span>
 
-struct Vertex
-{
-    float position[3];
-    float color[3];
-    float temperature;
-};
-
 
 class VertexBuffer
 {

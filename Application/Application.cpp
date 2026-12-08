@@ -14,10 +14,24 @@ void Application::Run()
 {
     auto& window = _windowManager.GetWindow();
 
-    const float vertices[] = {
-        -0.5f, -0.5f, 0.0f,
-        0.5f, -0.5f, 0.0f,
-        0.0f, 0.5f, 0.0f
+    const Vertex verticesr[] = {
+        {{-0.9f, -0.5f, 0.0f}},
+        {{-0.1f, -0.5f, 0.0f}},
+        {{-0.1f, 0.5f, 0.0f}},
+        {{-0.9f, 0.5f, 0.0f}}
+    };
+
+    const GLuint indicesr[] = {
+        0, 1, 2,
+        2, 3, 0};
+
+    const Vertex verticest[] = {
+        {{0.1f, -0.5f, 0.0f}},
+        {{0.9f, -0.5f, 0.0f}},
+        {{0.5f, 0.5f, 0.0f}}};
+
+    const GLuint indicest[] = {
+        0, 1, 2
     };
 
     ShaderProgram shader(
@@ -25,19 +39,9 @@ void Application::Run()
         "Render/Shaders/Basic.frag"
     );
 
-    VertexBuffer vbo(vertices, sizeof(vertices));
-
-    VertexArray vao;
-
-    vao.AddAttribute(
-        vbo,
-        0,
-        3,
-        GL_FLOAT,
-        GL_FALSE,
-        3 * sizeof(float),
-        0
-    );
+    Mesh triangle(verticest, indicest);
+    Mesh rectangle(verticesr, indicesr);
+    Renderer renderer;
 
     _lastFrameTime = _windowManager.GetTime();
 
@@ -74,9 +78,12 @@ void Application::Run()
             continue;
         }
 
-        Render(shader, vao);
-// TODO: Investigate framebuffer presentation issues on Windows.
-// Temporary workaround for rendering freezes after window resizing.
+        renderer.Clear(0.1f, 0.15f, 0.2f);
+
+        renderer.Draw(rectangle, shader);
+        renderer.Draw(triangle, shader);
+        // TODO: Investigate framebuffer presentation issues on Windows.
+        // Temporary workaround for rendering freezes after window resizing.
         if (resized)
         {
             glFinish();
@@ -138,7 +145,7 @@ void Application::Update(double deltaTime)
     // Update your application state here
 }
 
-void Application::Render(const ShaderProgram& shader, const VertexArray& vao)
+void Application::Render(const ShaderProgram& shader, const VertexArray& vao, const IndexBuffer& ebo)
 {
     glClearColor(0.1f, 0.15f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -146,5 +153,13 @@ void Application::Render(const ShaderProgram& shader, const VertexArray& vao)
     shader.Bind();
     vao.Bind();
 
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
+    glDrawElements(
+        GL_TRIANGLES,
+        ebo.GetCount(),
+        GL_UNSIGNED_INT,
+        nullptr
+    );
+
 }

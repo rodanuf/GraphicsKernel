@@ -22,7 +22,7 @@ VertexBuffer::VertexBuffer(
 
 template <typename T>
 VertexBuffer::VertexBuffer(std::span<const T> data, GLenum usage)
-    : VertexBuffer(data.date(), static_cast<GLsizeiptr>(data.size_bytes()))
+    : VertexBuffer(data.data(), static_cast<GLsizeiptr>(data.size_bytes()), usage)
 {}
 
 

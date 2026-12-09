@@ -19,54 +19,14 @@ void Application::Run()
 {
     auto& window = _windowManager.GetWindow();
 
-    const Vertex vertices[] = {
-        // Задняя грань (z = -0.5)
-        {{-0.5f, -0.5f, -0.5f}}, // 0
-        {{0.5f, -0.5f, -0.5f}},  // 1
-        {{0.5f, 0.5f, -0.5f}},   // 2
-        {{-0.5f, 0.5f, -0.5f}},  // 3
-
-        // Передняя грань (z = 0.5)
-        {{-0.5f, -0.5f, 0.5f}}, // 4
-        {{0.5f, -0.5f, 0.5f}},  // 5
-        {{0.5f, 0.5f, 0.5f}},   // 6
-        {{-0.5f, 0.5f, 0.5f}}   // 7
-    };
-
     const auto cylinderData =
         CylinderGenerator::Generate(
             0.35f,
             2.0f,
-            32,
+            100,
             12);
 
     Mesh cylinder(cylinderData);
-
-    const GLuint indices[] = {
-        // Задняя грань
-        0, 3, 2,
-        2, 1, 0,
-
-        // Передняя грань
-        4, 5, 6,
-        6, 7, 4,
-
-        // Левая грань
-        0, 4, 7,
-        7, 3, 0,
-
-        // Правая грань
-        1, 2, 6,
-        6, 5, 1,
-
-        // Нижняя грань
-        0, 1, 5,
-        5, 4, 0,
-
-        // Верхняя грань
-        3, 7, 6,
-        6, 2, 3
-    };
 
     ShaderProgram shader(
         "Render/Shaders/Basic.vert",
@@ -94,10 +54,6 @@ void Application::Run()
     shader.SetMat4("uModel", model);
     shader.SetMat4("uView", view);
     shader.SetMat4("uProjection", projection);
-
-    Mesh cube(vertices, indices);
-
-    cube.Bind();
 
     Renderer renderer;
 
@@ -159,8 +115,6 @@ void Application::Run()
         renderer.Clear(0.1f, 0.15f, 0.2f);
 
         renderer.Draw(cylinder, shader);
-        // TODO: Investigate framebuffer presentation issues on Windows.
-        // Temporary workaround for rendering freezes after window resizing.
         if (resized)
         {
             glFinish();
@@ -294,7 +248,6 @@ bool Application::UpdateFramebuffer()
 
 void Application::Update(double deltaTime)
 {
-    // Update your application state here
 }
 
 void Application::Render(const ShaderProgram& shader, const VertexArray& vao, const IndexBuffer& ebo)

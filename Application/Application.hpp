@@ -34,7 +34,7 @@ public:
     Application();
     ~Application() = default;
 
-        void Run();
+    void Run();
 
 private:
     void InitializeOpenGL();

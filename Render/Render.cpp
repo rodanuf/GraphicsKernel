@@ -21,7 +21,7 @@ void Renderer::Draw(
     GLsizei indexes = mesh.GetIndexCount();
     glDrawElements(
         GL_TRIANGLES,
-        mesh.GetIndexCount(),
+        indexes,
         GL_UNSIGNED_INT,
         nullptr
     );

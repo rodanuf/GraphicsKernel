@@ -2,6 +2,7 @@
 
 #include <span>
 #include <glad/gl.h>
+#include <MeshData.hpp>
 
 #include "Vertex.hpp"
 #include "VertexBuffer.hpp"
@@ -21,6 +22,7 @@ public:
         std::span<const GLuint> indices
     );
     Mesh(const Mesh& other) = delete;
+    explicit Mesh(const MeshData& data);
     Mesh(Mesh&& other) noexcept = default;
 
     Mesh& operator=(const Mesh& other) = delete;

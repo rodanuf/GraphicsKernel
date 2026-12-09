@@ -25,6 +25,22 @@ Mesh::Mesh(
     _vao.Unbind();
 }
 
+Mesh::Mesh(const MeshData &data)
+    : Mesh(
+          [&]
+          {
+              std::vector<Vertex> result;
+              result.reserve(data.vertices.size());
+              for (const auto &p : data.vertices)
+              {
+                  result.push_back(Vertex{ p });
+              }
+              return result;
+          }(),
+          data.indices)
+{
+}
+
 void Mesh::Bind() const
 {
     _vao.Bind();

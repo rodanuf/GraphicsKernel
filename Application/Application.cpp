@@ -33,6 +33,15 @@ void Application::Run()
         {{-0.5f, 0.5f, 0.5f}}   // 7
     };
 
+    const auto cylinderData =
+        CylinderGenerator::Generate(
+            0.35f,
+            2.0f,
+            32,
+            12);
+
+    Mesh cylinder(cylinderData);
+
     const GLuint indices[] = {
         // Задняя грань
         0, 3, 2,
@@ -149,7 +158,7 @@ void Application::Run()
 
         renderer.Clear(0.1f, 0.15f, 0.2f);
 
-        renderer.Draw(cube, shader);
+        renderer.Draw(cylinder, shader);
         // TODO: Investigate framebuffer presentation issues on Windows.
         // Temporary workaround for rendering freezes after window resizing.
         if (resized)

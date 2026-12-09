@@ -67,18 +67,20 @@ target_include_directories(pointers INTERFACE
     ${pointers_SOURCE_DIR}
 )
 
-add_library(Mathlib INTERFACE)
+add_library(Mathlib STATIC
+    Mathlib/CylinderGenerator.cpp
+)
 
-target_include_directories(Mathlib INTERFACE
+target_include_directories(Mathlib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/Mathlib/hdrs
 )
 
-target_compile_features(Mathlib INTERFACE
+target_compile_features(Mathlib PUBLIC
 
     cxx_std_20
 )
 
-target_link_libraries(Mathlib INTERFACE
+target_link_libraries(Mathlib PUBLIC
 
     lab3_2ndsem
     pointers

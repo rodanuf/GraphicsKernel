@@ -10,6 +10,7 @@
 #include <glad/gl.h>
 #include <Camera.hpp>
 #include "Window.hpp"
+#include <CylinderGenerator.hpp>
 
 class Application
 {

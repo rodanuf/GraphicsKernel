@@ -21,10 +21,10 @@ public:
     Vec& operator=(const Vec &other);
     Vec& operator+=(const Vec &other);
     Vec& operator-=(const Vec &other);
-    Vec operator+(const Vec &other);
-    Vec operator-(const Vec &other);
+    Vec operator+(const Vec &other) const;
+    Vec operator-(const Vec &other) const;
     Vec& operator*=(const T &num);
-    Vec operator*(const T &num);
+    Vec operator*(const T &num) const;
     T operator*(const Vec &other) const;
     T& operator[](int i);
     const T& operator[](int i) const;

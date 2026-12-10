@@ -122,12 +122,29 @@ target_compile_definitions(Render PUBLIC
 
 target_compile_features(Render PUBLIC cxx_std_20)
 
+add_library(Physics STATIC
+    Physics/Thermal/ThermalMode.cpp
+)
+
+target_include_directories(Physics PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Physics
+)
+
+target_link_libraries(Physics PUBLIC
+    Mathlib
+)
+
+target_compile_features(Physics PUBLIC
+    cxx_std_20
+)
+
 add_library(GraphicsKernel INTERFACE)
 
 target_link_libraries(GraphicsKernel INTERFACE
     Mathlib
     Camera
     Render
+    Physics
 )
 
 if (BUILD_TESTING)

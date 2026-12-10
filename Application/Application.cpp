@@ -24,7 +24,7 @@ void Application::Run()
             0.35f,
             2.0f,
             100,
-            12);
+            1);
 
     Mesh cylinder(cylinderData);
 

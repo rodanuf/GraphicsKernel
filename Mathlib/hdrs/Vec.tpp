@@ -54,7 +54,7 @@ Vec<T, N>& Vec<T, N>::operator-=(const Vec &other)
 
 
 template <typename T, std::size_t N>
-Vec<T, N> Vec<T, N>::operator+(const Vec &other)
+Vec<T, N> Vec<T, N>::operator+(const Vec &other) const
 {
     Vec<T, N> result;
     for (int i = 0; i < N; i++)
@@ -66,7 +66,7 @@ Vec<T, N> Vec<T, N>::operator+(const Vec &other)
 }
 
 template <typename T, std::size_t N>
-Vec<T, N> Vec<T, N>::operator-(const Vec &other)
+Vec<T, N> Vec<T, N>::operator-(const Vec &other) const
 {
     Vec<T, N> result;
     for (int i = 0; i < N; i++)
@@ -91,7 +91,7 @@ Vec<T, N>& Vec<T, N>::operator*=(const T &num)
 
 
 template <typename T, std::size_t N>
-Vec<T, N> Vec<T, N>::operator*(const T &num)
+Vec<T, N> Vec<T, N>::operator*(const T &num) const
 {
     Vec<T, N> result;
     for (int i = 0; i < N; i++)

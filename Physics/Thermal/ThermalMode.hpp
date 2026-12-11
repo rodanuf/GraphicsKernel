@@ -25,26 +25,17 @@ public:
         double axialWaveNumber
     );
 
-    [[nodiscard]]
     double Evaluate(
         double r,
         double phi,
         double z
     ) const;
-
-    [[nodiscard]]
     double GetEigenvalue() const noexcept;
-
-    [[nodiscard]]
     std::uint32_t GetAngularOrder() const noexcept;
 
-    [[nodiscard]]
     AngularType GetAngularType() const noexcept;
 
-    [[nodiscard]]
     double GetRadialWaveNumber() const noexcept;
-
-    [[nodiscard]]
     double GetAxialWaveNumber() const noexcept;
 
 };

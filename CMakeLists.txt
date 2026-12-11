@@ -124,6 +124,7 @@ target_compile_features(Render PUBLIC cxx_std_20)
 
 add_library(Physics STATIC
     Physics/Thermal/ThermalMode.cpp
+    Physics/Thermal/ThermalBasis.cpp
 )
 
 target_include_directories(Physics PUBLIC

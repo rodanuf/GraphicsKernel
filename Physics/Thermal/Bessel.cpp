@@ -22,7 +22,7 @@ double BesselHelp::BesselDerivative(
 
 //Т.к. положительные корни Бесселя через 
 //элементарные функции не выражаются подберём их
-//подберём с помощью метода бисекции: 
+//с помощью метода бисекции: 
 
 
 double BesselHelp::BisectBesselDerivativeRoot(

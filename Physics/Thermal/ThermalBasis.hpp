@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ThermalMode.hpp"
+#include "Bessel.hpp"
 #include <cstdint>
 #include <cstddef>
 #include <vector>
@@ -30,24 +31,6 @@ private:
 
     std::vector<ThermalBasisEntry> _entries;
 
-    void Build();
-
-    void AddMode(
-        std::uint32_t angularOrder,
-        AngularType AngularType,
-        double radialRoot,
-        std::uint32_t axialIndex
-    );
-
-    double CalculateNormSquared(
-        const ThermalMode& mode
-    ) const;
-
-    double BesselDerivative(
-        std::uint32_t order,
-        double x
-    ) const;
-
 public:
     ThermalBasis(
         double radius,
@@ -55,23 +38,32 @@ public:
         ThermalBasisConfig config
     );
 
-    [[nodiscard]]
     std::span<const ThermalBasisEntry>
     GetEntries() const noexcept;
 
-    [[nodiscard]]
     const ThermalBasisEntry& 
     GetEntry(std::size_t index) const;
 
-    [[nodiscard]]
     std::size_t GetSize() const noexcept;
 
-    [[nodiscard]]
     double GetRadius() const noexcept;
-
-    [[nodiscrad]]
     double GetLength() const noexcept;
 
-    [[nodiscard]]
     ThermalBasisConfig GetConfig() const noexcept;
+
+private:
+    void Build();
+
+    void AddMode(
+        std::uint32_t angularOrder,
+        AngularType angularType,
+        double radialRoot,
+        std::uint32_t axialIndex);
+
+    double CalculateNormSquared(
+        const ThermalMode &mode) const;
+
+    BesselHelp::BesselDerivative(
+        std::uint32_t order,
+        double x);
 };

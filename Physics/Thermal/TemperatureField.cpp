@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-double TemperaturedField::Evaluate(
+double TemperatureField::Evaluate(
     const ThermalState &state,
     double x,
     double y,
@@ -19,7 +19,7 @@ double TemperaturedField::Evaluate(
         state, r, phi, s);
 }
 
-double TemperaturedField::Evulate(
+double TemperatureField::Evaluate(
     const ThermalState &state,
     const Vec<double, 3> &restPosition
 )
@@ -27,7 +27,7 @@ double TemperaturedField::Evulate(
     return Evaluate(state, restPosition[0], restPosition[1], restPosition[2]);
 }
 
-double TemperatureField::Evulate(
+double TemperatureField::Evaluate(
     const ThermalState &state,
     const Vec<float, 3> &restPosition
 )
@@ -40,7 +40,7 @@ double TemperatureField::Evulate(
     );
 }
 
-double EvaluateCylindrical(
+double TemperatureField::EvaluateCylindrical(
     const ThermalState &state,
     double r,
     double phi,

@@ -2,10 +2,11 @@
 #include "Application.hpp"
 #include <cmath>
 #include <algorithm>
+#include <chrono>
 
 
 Application::Application()
-    : _windowManager()
+    : _windowManager(), _renderer(), _engine()
 {
     _windowManager.Initialize();
 
@@ -55,16 +56,16 @@ void Application::Run()
     shader.SetMat4("uView", view);
     shader.SetMat4("uProjection", projection);
 
-    Renderer renderer;
-
     _lastFrameTime = _windowManager.GetTime();
 
     bool firstFrame = true;
 
+    using Clock = std::chrono::steady_clock;
+    constexpr double physicsDt = 0.01;
+    double accumulator = 0.0;
+
     while (_windowManager.IsWindowOpen() && !_windowManager.ShouldClose())
     {
-
-        _windowManager.PollEvents();
 
         if (window.ShouldClose())
         {
@@ -76,6 +77,14 @@ void Application::Run()
         _lastFrameTime = currentTime;
         
         ProcessInput();
+
+        accumulator += _deltaTime;
+        while (accumulator >= physicsDt)
+        {
+            _engine.Step(physicsDt);
+            accumulator -= physicsDt;
+        }
+        _windowManager.PollEvents();
 
         window.GetInput().ResetFrame();
 
@@ -112,9 +121,9 @@ void Application::Run()
 
         shader.SetMat4("uView", view);
 
-        renderer.Clear(0.1f, 0.15f, 0.2f);
+        _renderer.Clear(0.1f, 0.15f, 0.2f);
 
-        renderer.Draw(cylinder, shader);
+        _renderer.Draw(cylinder, shader);
         if (resized)
         {
             glFinish();

@@ -1,5 +1,6 @@
 #include "ThermalBasis.hpp"
 #include <cmath>
+#include <stdexcept>
 
 ThermalBasis::ThermalBasis(
     double radius,
@@ -60,7 +61,7 @@ void ThermalBasis::Build()
 {
     for (std::uint32_t m = 0; m < _config.angularOrders; ++m)
     {
-        const auto roots = FindRadialRoots(
+        const auto roots = BesselHelp::FindRadialRoots(
             m,
             _config.radialModes
         );
@@ -77,11 +78,10 @@ void ThermalBasis::Build()
             for (std::uint32_t n = 0; n < _config.axialModes; ++n)
             {
                 AddMode(m, AngularType::Cosine, root, n);
-            }
-
-            if (m != 0)
-            {
-                AddMode(m, AngularType::Sine, root, n);
+                if (m != 0)
+                {
+                    AddMode(m, AngularType::Sine, root, n);
+                }                
             }
         }
     }
@@ -127,8 +127,8 @@ double ThermalBasis::CalculateNormSquared(const ThermalMode &mode) const
                                    : std::numbers::pi;
 
     const double axialNorm = mode.GetAxialWaveNumber() == 0
-                                 ? length
-                                 : 0.5 * length;
+                                 ? _length
+                                 : 0.5 * _length;
 
     const double mu = mode.GetRadialWaveNumber();
 
@@ -138,12 +138,17 @@ double ThermalBasis::CalculateNormSquared(const ThermalMode &mode) const
     {
         const double beta = mu * _radius;
 
-        const double bessel = std::cyl_bessel_j(m, beta);
+        const double bessel = std::cyl_bessel_j(mu, beta);
 
-        const double ratio = m / beta;
+        const double ratio = mu / beta;
 
         radialNorm *= (1.0 - ratio * ratio) * bessel * bessel;
     }
 
     return angularNorm * axialNorm * radialNorm;
+}
+
+double ThermalBasis::BesselDerivative(std::uint32_t order, double x) 
+{
+    return BesselHelp::BesselDerivative(order, x);
 }

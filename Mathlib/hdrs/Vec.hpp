@@ -4,6 +4,7 @@
 
 #include <dynamic_array.hpp>
 #include <fixed_array.hpp>
+#include <span>
 
 template <typename T, std::size_t Rows, std::size_t Columns>
 class Matrix;
@@ -69,15 +70,10 @@ public:
     void Normalize() requires(std::floating_point<T>);
     T GetNorm() const requires(std::floating_point<T>);
 
-    [[nodiscard]]
     std::size_t GetSize() const noexcept;
-    [[nodiscard]]
     T *GetData() noexcept;
-    [[nodiscard]]
     const T *GetData() const noexcept;
-    [[nodiscard]]
     std::span<T> GetSpan() noexcept;
-    [[nodiscard]]
     std::span<const T> GetSpan() const noexcept;
 
 private:

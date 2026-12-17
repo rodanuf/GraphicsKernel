@@ -11,6 +11,7 @@
 #include <Camera.hpp>
 #include "Window.hpp"
 #include <CylinderGenerator.hpp>
+#include <PhysicalEngine.hpp>
 
 class Application
 {
@@ -18,7 +19,8 @@ private:
     WindowManager _windowManager;
     Camera _camera{3.0f, 0.0f, 0.0f};
     // Scene _scene;
-    // Renderer _renderer;
+    Renderer _renderer;
+    PhysicalEngine _engine;
 
     double _deltaTime = 0.0;
     double _lastFrameTime = 0.0;

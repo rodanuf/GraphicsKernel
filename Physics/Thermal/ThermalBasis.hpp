@@ -63,7 +63,5 @@ private:
     double CalculateNormSquared(
         const ThermalMode &mode) const;
 
-    BesselHelp::BesselDerivative(
-        std::uint32_t order,
-        double x);
+    double BesselDerivative(std::uint32_t order, double x);
 };

@@ -7,7 +7,7 @@
 PhysicalBody::PhysicalBody(
     const RodGeometry& geometry,
     const Material& material,
-    std::shared_ptr<const ThermalBasis> basis,
+    shared_ptr<const ThermalBasis> basis,
     double initialTemperature
 )
     : _geometry(geometry),
@@ -57,4 +57,10 @@ ThermalState& PhysicalBody::GetThermalState() noexcept
 const ThermalState& PhysicalBody::GetThermalState() const noexcept
 {
     return _thermalState;
+}
+
+double PhysicalBody::GetMass() const noexcept // поскольку рассматриваем цилиндр
+{                                             // с равномерно распределённой массой
+    return _material.GetDensity() *
+           _geometry.GetVolume();
 }

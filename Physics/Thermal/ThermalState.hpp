@@ -1,6 +1,6 @@
 #pragma once
 
-#include <stddef>
+#include <cstddef>
 #include <memory>
 #include <span>
 #include <Vec.hpp>
@@ -16,13 +16,14 @@ private:
     double _time;
 
 public:
+    ThermalState() = default;
     ThermalState( 
         shared_ptr<const ThermalBasis> basis,
-        double initialTemperature;
+        double initialTemperature
     );
 
     void Reset(double temperature, double time = 0.0);
-    void SetSolution(const Vec<double> &coefficients, double time);
+    void SetSolution(Vec<double> coefficients, double time);
 
     const ThermalBasis& GetBasis() const noexcept;
     std::span<const double> GetCoefficients() const noexcept;

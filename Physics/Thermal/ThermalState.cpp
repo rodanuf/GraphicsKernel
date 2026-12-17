@@ -6,7 +6,7 @@
 #include <utility>
 
 ThermalState::ThermalState(
-    std::shared_ptr<const ThermalBasis> basis,
+    shared_ptr<const ThermalBasis> basis,
     double initialTemperature)
     : _basis(std::move(basis)),
       _time(0.0)
@@ -47,7 +47,7 @@ void ThermalState::Reset(
 
 void ThermalState::SetSolution(Vec<double> coefficients, double time)
 {
-    if (coefficients.size() != _basis->GetSize())
+    if (coefficients.GetSize() != _basis->GetSize())
     {
         throw std::invalid_argument(
             "Invalid coefficient count");
@@ -59,12 +59,11 @@ void ThermalState::SetSolution(Vec<double> coefficients, double time)
             "Invalid simulation time");
     }
 
-    for (const double coefficient : coefficients)
+    for (int i = 0; i < _coefficients.GetSize(); i++)
     {
-        if (!std::isfinite(coefficient))
+        if (!std::isfinite(coefficients[i]))
         {
-            throw std::invalid_argument(
-                "Invalid thermal coefficient");
+            throw std::logic_error("Coefficient is infinite");
         }
     }
 
@@ -79,7 +78,7 @@ const ThermalBasis& ThermalState::GetBasis() const noexcept
 
 std::span<const double> ThermalState::GetCoefficients() const noexcept
 {
-    return _coefficients;
+    return _coefficients.GetSpan();
 }
 
 double ThermalState::GetCoefficient(std::size_t index) const
@@ -89,7 +88,7 @@ double ThermalState::GetCoefficient(std::size_t index) const
 
 std::size_t ThermalState::GetSize() const noexcept
 {
-    return _coefficients.size();
+    return _coefficients.GetSize();
 }
 
 double ThermalState::GetTime() const noexcept

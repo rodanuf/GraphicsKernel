@@ -6,7 +6,7 @@ template <typename T>
 Vec<T, std::dynamic_extent>::Vec(std::size_t size) : _array(size) {}
 
 template <typename T>
-Vec<T, std::size_t>::Vec(std::size_t size, const T& value) : _array(&value, size) {}
+Vec<T, std::dynamic_extent>::Vec(std::size_t size, const T& value) : _array(&value, size) {}
 
 template <typename T>
 Vec<T, std::dynamic_extent>::Vec(const std::initializer_list<T>& list) : _array(list) {}
@@ -85,7 +85,7 @@ Vec<T, std::dynamic_extent>::operator*(const T &num) const
 }
 
 template <typename T>
-T Vec<T, std::dynamic_array>::operator*(const Vec &other) const
+T Vec<T, std::dynamic_extent>::operator*(const Vec &other) const
 {
     if(!CheckSize(other))
     {
@@ -93,7 +93,7 @@ T Vec<T, std::dynamic_array>::operator*(const Vec &other) const
     }
 
     T result = 0;
-    for (int i = 0; i < N; i++)
+    for (int i = 0; i < _array.get_length(); i++)
     {
         result += _array[i] * other._array[i];
     }
@@ -102,7 +102,7 @@ T Vec<T, std::dynamic_array>::operator*(const Vec &other) const
 }
 
 template <typename T>
-T& Vec<T, std::dynamic_array>::operator[](std::size_t i)
+T& Vec<T, std::dynamic_extent>::operator[](std::size_t i)
 {
     return _array[i];
 }
@@ -158,7 +158,7 @@ void Vec<T, std::dynamic_extent>::Normalize()
 
     if (magnitude != 0)
     {
-        for (int i = 0; i < N; i++)
+        for (int i = 0; i < _array.get_length(); i++)
         {
             _array[i] /= magnitude;
         }
@@ -194,19 +194,20 @@ template <typename T>
 std::span<T>
 Vec<T, std::dynamic_extent>::GetSpan() noexcept
 {
-    return _array;
+    return std::span<T>(_array.pdata(), _array.get_length());
 }
 
 template <typename T>
 std::span<const T>
 Vec<T, std::dynamic_extent>::GetSpan() const noexcept
 {
-    return _array;
+    return std::span<const T>(_array.pdata(), _array.get_length());
 }
 
+template <typename T>
 bool Vec<T, std::dynamic_extent>::CheckSize(const Vec &other) const
 {
-    if (_array.size() != other._array.size())
+    if (_array.get_length() != other._array.get_length())
     {
         return false;
     }

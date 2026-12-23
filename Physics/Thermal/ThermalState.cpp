@@ -33,6 +33,9 @@ void ThermalState::Reset(
     double time)
 {
 
+    if (!_basis || !std::isfinite(temperature) || !std::isfinite(time) || time < 0)
+        throw std::invalid_argument("Invalid initial state");
+
     auto coefficients = _coefficients.GetSpan();
 
     std::fill(

@@ -20,6 +20,7 @@ add_executable(GraphicsKernelTests
     MatrixTests.cpp
     VecTests.cpp
     CameraTests.cpp
+    PhysicsTests.cpp
 )
 
 target_link_libraries(GraphicsKernelTests PRIVATE

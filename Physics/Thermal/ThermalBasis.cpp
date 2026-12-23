@@ -1,5 +1,6 @@
 #include "ThermalBasis.hpp"
 #include <cmath>
+#include <numbers>
 #include <stdexcept>
 
 ThermalBasis::ThermalBasis(
@@ -109,7 +110,7 @@ void ThermalBasis::AddMode(
     );
 
     const double normSquared = CalculateNormSquared(mode);
-    if (!std::isfinite(normSquared) || normSquared)
+    if (!std::isfinite(normSquared) || normSquared <= 0.0)
     {
         throw std::runtime_error("Invalid thermal mode norm");
     }
@@ -138,9 +139,9 @@ double ThermalBasis::CalculateNormSquared(const ThermalMode &mode) const
     {
         const double beta = mu * _radius;
 
-        const double bessel = std::cyl_bessel_j(mu, beta);
+        const double bessel = std::cyl_bessel_j(mode.GetAngularOrder(), beta);
 
-        const double ratio = mu / beta;
+        const double ratio = mode.GetAngularOrder() / beta;
 
         radialNorm *= (1.0 - ratio * ratio) * bessel * bessel;
     }

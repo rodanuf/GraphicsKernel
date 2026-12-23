@@ -6,7 +6,10 @@ template <typename T>
 Vec<T, std::dynamic_extent>::Vec(std::size_t size) : _array(size) {}
 
 template <typename T>
-Vec<T, std::dynamic_extent>::Vec(std::size_t size, const T& value) : _array(&value, size) {}
+Vec<T, std::dynamic_extent>::Vec(std::size_t size, const T& value) : _array(size)
+{
+    for (auto& item : _array) item = value;
+}
 
 template <typename T>
 Vec<T, std::dynamic_extent>::Vec(const std::initializer_list<T>& list) : _array(list) {}
@@ -15,9 +18,9 @@ template <typename T>
 Vec<T, std::dynamic_extent> &
 Vec<T, std::dynamic_extent>::operator+=(const Vec &other)
 {
-    CheckSize(other);
+    if (!CheckSize(other)) throw std::logic_error("Lengths are different");
 
-    for (std::size_t i = 0; i < _array.size(); ++i)
+    for (std::size_t i = 0; i < _array.get_length(); ++i)
     {
         _array[i] += other._array[i];
     }
@@ -29,9 +32,9 @@ template <typename T>
 Vec<T, std::dynamic_extent> &
 Vec<T, std::dynamic_extent>::operator-=(const Vec &other)
 {
-    CheckSize(other);
+    if (!CheckSize(other)) throw std::logic_error("Lengths are different");
 
-    for (std::size_t i = 0; i < _array.size(); ++i)
+    for (std::size_t i = 0; i < _array.get_length(); ++i)
     {
         _array[i] -= other._array[i];
     }
@@ -132,8 +135,8 @@ template <typename T>
 Vec<T, std::dynamic_extent>
 Vec<T, std::dynamic_extent>::Cross(const Vec &other) const
 {
-    if (_array.size() != 3 ||
-        other._array.size() != 3)
+    if (_array.get_length() != 3 ||
+        other._array.get_length() != 3)
     {
         throw std::invalid_argument(
             "Cross product requires 3D vectors");
@@ -179,29 +182,29 @@ std::size_t Vec<T, std::dynamic_extent>::GetSize() const noexcept
 }
 
 template <typename T>
-T *Vec<T, std::dynamic_extent>::GetData()
+T *Vec<T, std::dynamic_extent>::GetData() noexcept
 {
-    return _array.data();
+    return GetSize() ? &_array[0] : nullptr;
 }
 
 template <typename T>
-const T *Vec<T, std::dynamic_extent>::GetData() const
+const T *Vec<T, std::dynamic_extent>::GetData() const noexcept
 {
-    return _array.data();
+    return GetSize() ? &_array[0] : nullptr;
 }
 
 template <typename T>
 std::span<T>
 Vec<T, std::dynamic_extent>::GetSpan() noexcept
 {
-    return std::span<T>(_array.pdata(), _array.get_length());
+    return std::span<T>(GetData(), GetSize());
 }
 
 template <typename T>
 std::span<const T>
 Vec<T, std::dynamic_extent>::GetSpan() const noexcept
 {
-    return std::span<const T>(_array.pdata(), _array.get_length());
+    return std::span<const T>(GetData(), GetSize());
 }
 
 template <typename T>

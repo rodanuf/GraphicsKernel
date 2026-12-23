@@ -2,8 +2,8 @@
 #include "Application.hpp"
 #include <cmath>
 #include <algorithm>
-#include <chrono>
-
+#include <Mechanical/MechanicalSolver.hpp>
+#include <string>
 
 Application::Application()
     : _windowManager(), _renderer(), _engine()
@@ -20,18 +20,30 @@ void Application::Run()
 {
     auto& window = _windowManager.GetWindow();
 
-    const auto cylinderData =
-        CylinderGenerator::Generate(
-            0.35f,
-            2.0f,
-            100,
-            12);
+    constexpr unsigned radial = 32;
+    constexpr unsigned axial = 24;
+    const RodGeometry geometry{0.35, 2.0};
+    const Material material({1000, 1000, 12000, 5000, 0.002, 0});
+    shared_ptr<const ThermalBasis> basis(new ThermalBasis(
+        geometry.radius, geometry.length, {5, 3, 12}));
+    const auto id = _engine.AddBody(PhysicalBody(geometry, material, basis, 20.0));
+    auto& body = _engine.GetBody(id);
+    const auto cylinderData = CylinderGenerator::Generate(
+        geometry.radius, geometry.length, radial, axial);
+    MechanicalSolver solver(body, cylinderData, radial, axial);
+
+    bool heating = true;
+    bool paused = false;
+    double phi = 0.0;
+    double z = 0.35;
+    constexpr double power = 900000;
+    body.SetSurfaceHeater(power, phi, z, 0.22);
 
     Mesh cylinder(cylinderData);
 
     ShaderProgram shader(
-        "Render/Shaders/Basic.vert",
-        "Render/Shaders/Basic.frag"
+        "Render/Shaders/Thermal.vert",
+        "Render/Shaders/Thermal.frag"
     );
 
     using Mat4 = Matrix<float, 4, 4>;
@@ -58,9 +70,6 @@ void Application::Run()
 
     _lastFrameTime = _windowManager.GetTime();
 
-    bool firstFrame = true;
-
-    using Clock = std::chrono::steady_clock;
     constexpr double physicsDt = 0.01;
     double accumulator = 0.0;
 
@@ -76,17 +85,39 @@ void Application::Run()
         _deltaTime = currentTime - _lastFrameTime;
         _lastFrameTime = currentTime;
         
+        window.GetInput().ResetFrame();
+        _windowManager.PollEvents();
         ProcessInput();
 
-        accumulator += _deltaTime;
+        const auto& input = window.GetInput();
+        if (input.IsKeyPressed(GLFW_KEY_SPACE)) paused = !paused;
+        const double frame = std::clamp(_deltaTime, 0.0, 0.1);
+        const int turn = input.IsKeyDown(GLFW_KEY_RIGHT) - input.IsKeyDown(GLFW_KEY_LEFT);
+        const int slide = input.IsKeyDown(GLFW_KEY_UP) - input.IsKeyDown(GLFW_KEY_DOWN);
+        const bool toggle = input.IsKeyPressed(GLFW_KEY_H);
+        if (toggle) heating = !heating;
+        if (toggle || turn || slide)
+        {
+            phi += turn * frame * 2.0;
+            z = std::clamp(z + slide * frame, -geometry.length / 2, geometry.length / 2);
+            if (heating) body.SetSurfaceHeater(power, phi, z, 0.22);
+            else body.ClearHeater();
+        }
+
+        if (input.IsKeyPressed(GLFW_KEY_R))
+        {
+            body.GetThermalState().Reset(20.0, _engine.GetSimulationTime());
+            solver.Reset(body, cylinderData, radial, axial);
+            accumulator = 0.0;
+        }
+        if (!paused) accumulator += frame;
         while (accumulator >= physicsDt)
         {
             _engine.Step(physicsDt);
+            solver.Step(body.GetThermalState(), physicsDt,
+                        input.IsKeyDown(GLFW_KEY_B) ? 0.025f : 0.0f);
             accumulator -= physicsDt;
         }
-        _windowManager.PollEvents();
-
-        window.GetInput().ResetFrame();
 
         if (window.ShouldClose())
         {
@@ -123,6 +154,12 @@ void Application::Run()
 
         _renderer.Clear(0.1f, 0.15f, 0.2f);
 
+        const int mean = static_cast<int>(body.GetThermalState().GetCoefficient(0));
+        const std::string title = "GraphicsKernel | mean " + std::to_string(mean)
+            + " C | H: heat " + (heating ? "ON" : "OFF")
+            + " | arrows: move | R: reset | B: bend | Space: " + (paused ? "resume" : "pause");
+        glfwSetWindowTitle(window.GetGLFWwindow(), title.c_str());
+        solver.BindMesh();
         _renderer.Draw(cylinder, shader);
         if (resized)
         {
@@ -130,14 +167,13 @@ void Application::Run()
         }
         window.SwapBuffers();
 
-        firstFrame = false;
     }
 }
 
 void Application::InitializeOpenGL()
 {
     const int version = gladLoadGL(glfwGetProcAddress);
-    glfwSwapInterval(0);
+    glfwSwapInterval(1);
 
     if (version == 0)
     {

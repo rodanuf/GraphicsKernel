@@ -40,13 +40,13 @@ double Material::GetElectricalConductivity() const noexcept
     return _properties.electricalConductivity;
 }
 
-double Material::GetThermalDiffusivity() const noexcept
+double Material::GetVolumetricHeatCapacity() const noexcept
 {
     return _properties.density * 
            _properties.specificHeat;
 }
 
-double Material::GetVolumetricHeatCapacity() const noexcept
+double Material::GetThermalDiffusivity() const noexcept
 {
     return _properties.thermalConductivity / GetVolumetricHeatCapacity();
 }
@@ -63,9 +63,9 @@ void Material::Validate() const
         throw std::logic_error("Properties must be finite");
     }
 
-    if(_properties.density * _properties.electricalConductivity
-       * _properties.specificHeat * _properties.thermalConductivity
-       * _properties.thermalExpansion * _properties.youngModulus <= 0)
+    if (_properties.density <= 0 || _properties.specificHeat <= 0 ||
+        _properties.thermalConductivity <= 0 || _properties.youngModulus <= 0 ||
+        _properties.electricalConductivity < 0)
     {
         throw std::logic_error("Properties are negative");
     }

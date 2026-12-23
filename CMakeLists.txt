@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
+option(BUILD_TESTING "Build unit tests" OFF)
 include(CTest)
 
 
@@ -14,6 +15,14 @@ set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/glfw/CMakeLists.txt")
+    add_subdirectory(ThirdParty/glfw)
+    add_library(glad_gl_core_43 STATIC ThirdParty/glad/src/gl.c)
+    target_include_directories(glad_gl_core_43 PUBLIC ThirdParty/glad/include)
+    target_link_libraries(glad_gl_core_43 PUBLIC ${CMAKE_DL_LIBS})
+    set(lab3_2ndsem_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/lab3_2ndsem")
+    set(pointers_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/pointers")
+else()
 FetchContent_Declare(
     glfw
     GIT_REPOSITORY https://github.com/glfw/glfw.git
@@ -54,6 +63,7 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(lab3_2ndsem pointers)
+endif()
 
 add_library(lab3_2ndsem INTERFACE)
 
@@ -157,3 +167,9 @@ target_link_libraries(GraphicsKernelApp PRIVATE
 target_compile_definitions(GraphicsKernelApp PRIVATE
     GLFW_INCLUDE_NONE
 )
+foreach(directory Render/Shaders Physics/Shaders)
+    add_custom_command(TARGET GraphicsKernelApp POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/${directory}"
+            "$<TARGET_FILE_DIR:GraphicsKernelApp>/${directory}")
+endforeach()

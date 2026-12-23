@@ -51,7 +51,8 @@ void PhysicalEngine::Step(double dt)
         TimeSolver::Step(
             body.GetThermalState(),
             body.GetMaterial().GetThermalDiffusivity(),
-            dt
+            dt,
+            body.GetSource()
         );
     }
 

@@ -15,7 +15,9 @@ PhysicalBody::PhysicalBody(
       _thermalState(
           std::move(basis),
           initialTemperature
-      )
+      ),
+      _source(_thermalState.GetSize(), 0.0),
+      _referenceTemperature(initialTemperature)
 {
     if (!std::isfinite(_geometry.radius) ||
         _geometry.radius <= 0.0 ||
@@ -63,4 +65,28 @@ double PhysicalBody::GetMass() const noexcept // поскольку рассма
 {                                             // с равномерно распределённой массой
     return _material.GetDensity() *
            _geometry.GetVolume();
+}
+void PhysicalBody::ClearHeater()
+{
+    for (auto& value : _source.GetSpan()) value = 0.0;
+}
+
+void PhysicalBody::SetSurfaceHeater(double power, double phi, double z, double width)
+{
+    if (!std::isfinite(power) || !std::isfinite(phi) || !std::isfinite(z) ||
+        std::abs(z) > _geometry.length / 2 || !std::isfinite(width) || width <= 0)
+        throw std::invalid_argument("Invalid heater parameters");
+
+    const double s = z + _geometry.length / 2;
+    const auto entries = _thermalState.GetBasis().GetEntries();
+    for (std::size_t i = 0; i < entries.size(); ++i)
+    {
+        const auto& [mode, norm] = entries[i];
+        // Сглаживание точечного источника вдоль боковой поверхности.
+        const double k = mode.GetAngularOrder() / _geometry.radius;
+        const double q = mode.GetAxialWaveNumber();
+        const double weight = std::exp(-0.5 * width * width * (k*k + q*q));
+        _source[i] = power * weight * mode.Evaluate(_geometry.radius, phi, s)
+                   / (_material.GetVolumetricHeatCapacity() * norm);
+    }
 }

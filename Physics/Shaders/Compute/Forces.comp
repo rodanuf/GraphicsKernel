@@ -1,0 +1,41 @@
+#version 430 core
+layout(local_size_x = 64) in;
+
+struct Point
+{
+    vec4 position;
+    vec4 velocity;
+    vec4 force;
+    uvec4 links;
+};
+layout(std430, binding = 0) buffer Points { Point points[]; };
+struct Spring
+{
+    uint neighbour;
+    float restLength;
+    float stiffness;
+    float expandedLength;
+};
+layout(std430, binding = 1) buffer Springs { Spring springs[]; };
+uniform float uAcceleration;
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= uint(points.length())) return;
+
+    vec3 force = vec3(0);
+    uvec2 links = points[i].links.xy;
+    for (uint j = links.x; j < links.x + links.y; ++j)
+    {
+        Spring spring = springs[j];
+        vec3 delta = points[spring.neighbour].position.xyz - points[i].position.xyz;
+        float distanceNow = length(delta);
+        if (distanceNow > 1e-7)
+            force += spring.stiffness * (distanceNow - spring.expandedLength)
+                   * delta / distanceNow;
+    }
+    float invMass = points[i].velocity.w;
+    if (invMass > 0.0) force.x += uAcceleration / invMass;
+    points[i].force.xyz = force;
+}

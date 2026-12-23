@@ -18,6 +18,7 @@ public:
 
     void Step(double dt);
 
+    PhysicalBody& GetBody(std::size_t index) { return _bodies[index]; }
     const PhysicalBody& GetBody(std::size_t index) const;
 
     double GetSimulationTime() const noexcept;

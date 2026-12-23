@@ -13,11 +13,18 @@ private:
     GLuint _programID = 0;
     std::unordered_map<std::string, GLint> _uniformLocations;
 
+    using ShaderStage = std::pair<GLenum, std::filesystem::path>;
+
+    explicit ShaderProgram(
+        std::initializer_list<ShaderStage> stages
+    );
+
 public:
     ShaderProgram(
         const std::filesystem::path& vertexPath,
         const std::filesystem::path& fragmentPath
     );
+    explicit ShaderProgram(const std::filesystem::path& computePath);
     ShaderProgram(const ShaderProgram&) = delete;
     ShaderProgram(ShaderProgram&& other) noexcept;
     ~ShaderProgram();
@@ -31,6 +38,7 @@ public:
     void Bind() const;
     void Unbind() const;
     void SetInt(const std::string& name, int value);
+    void SetUInt(const std::string& name, GLuint value);
     void SetFloat(const std::string& name, float value);
     void SetVec3(const std::string& name, const Vec<float, 3>& value);
     void SetMat4(const std::string& name, const Matrix<float, 4, 4>& matrix);

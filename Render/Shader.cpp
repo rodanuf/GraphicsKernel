@@ -1,85 +1,110 @@
 #include <fstream>
 #include <sstream>
 #include <utility>
+#include <vector>
+#include <stdexcept>
 
 #include "Shader.hpp"
 
+
 ShaderProgram::ShaderProgram(
-    const std::filesystem::path& vertexPath,
-    const std::filesystem::path& fragmentPath
+    std::initializer_list<ShaderStage> stages
 )
 {
-    std::string vertexSource = ReadShaderSource(vertexPath);
-    std::string fragmentSource = ReadShaderSource(fragmentPath);
-
-    GLuint vertexShader = 0;
-    GLuint fragmentShader = 0;
+    std::vector<GLuint> shaders;
+    shaders.reserve(stages.size());
 
     try
     {
-        vertexShader = CompilerShader(GL_VERTEX_SHADER, vertexSource);
-        fragmentShader = CompilerShader(GL_FRAGMENT_SHADER, fragmentSource);
         _programID = glCreateProgram();
 
-        
+        if (_programID == 0)
+        {
+            throw std::runtime_error(
+                "Failed to create shader program"
+            );
+        }
+
+        for (const auto& [type, path] : stages)
+        {
+            const std::string source =
+                ReadShaderSource(path);
+
+            const GLuint shader =
+                CompilerShader(type, source);
+
+            shaders.push_back(shader);
+
+            glAttachShader(_programID, shader);
+        }
+
+        glLinkProgram(_programID);
+
+        GLint success = GL_FALSE;
+
+        glGetProgramiv(
+            _programID,
+            GL_LINK_STATUS,
+            &success
+        );
+
+        if (success == GL_FALSE)
+        {
+            char infoLog[512]{};
+
+            glGetProgramInfoLog(
+                _programID,
+                sizeof(infoLog),
+                nullptr,
+                infoLog
+            );
+
+            throw std::runtime_error(
+                "Shader program linking failed: " +
+                std::string(infoLog)
+            );
+        }
+
+        for (GLuint shader : shaders)
+        {
+            glDetachShader(_programID, shader);
+            glDeleteShader(shader);
+        }
     }
-    catch(...)
+    catch (...)
     {
         if (_programID != 0)
         {
             glDeleteProgram(_programID);
+            _programID = 0;
         }
 
-        if(vertexShader != 0)
+        for (GLuint shader : shaders)
         {
-            glDeleteShader(vertexShader);
-        }
-
-        if (fragmentShader != 0)
-        {
-            glDeleteShader(fragmentShader);
+            glDeleteShader(shader);
         }
 
         throw;
     }
-
-    if (_programID == 0)
-    {
-        throw std::runtime_error("Failed to create shader program");
-    }
-
-    glAttachShader(_programID, vertexShader);
-    glAttachShader(_programID, fragmentShader);
-
-    glLinkProgram(_programID);
-
-    GLint success = GL_FALSE;
-
-    glGetProgramiv(_programID, GL_LINK_STATUS, &success);
-
-    if (success == GL_FALSE)
-    {
-        char infoLog[512]{};
-
-        glGetProgramInfoLog(
-            _programID, sizeof(infoLog),
-            nullptr, infoLog
-        );
-
-        throw std::runtime_error(
-            "Shader program linking failed: "
-            + std::string(infoLog)
-        );
-    }
-
-    glDetachShader(_programID, vertexShader);
-    glDetachShader(_programID, fragmentShader);
-
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
-
-
 }
+
+
+ShaderProgram::ShaderProgram(
+    const std::filesystem::path& vertexPath,
+    const std::filesystem::path& fragmentPath
+) : ShaderProgram({
+    {GL_VERTEX_SHADER, vertexPath},
+    {GL_FRAGMENT_SHADER, fragmentPath}
+    })
+{}
+
+ShaderProgram::ShaderProgram(
+    const std::filesystem::path& computePath
+)
+    : ShaderProgram({
+        {GL_COMPUTE_SHADER, computePath}
+    })
+{}
 
 ShaderProgram::ShaderProgram(ShaderProgram&& other) noexcept
     : _programID(std::exchange(other._programID, 0)), _uniformLocations(std::move(other._uniformLocations))
@@ -147,6 +172,17 @@ void ShaderProgram::SetInt(const std::string& name, int value)
 {
     GLint location = GetUniformLocation(name);
     glProgramUniform1i(_programID, location, value);
+}
+
+void ShaderProgram::SetUInt(const std::string& name, GLuint value)
+{
+    GLint location = GetUniformLocation(name);
+
+    glProgramUniform1ui(
+        _programID,
+        location,
+        value
+    );  
 }
 
 void ShaderProgram::SetFloat(const std::string& name, float value)
